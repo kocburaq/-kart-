@@ -1,0 +1,81 @@
+name: isg
+
+# Yerel pilot ortamı. Tüm portlar yalnızca 127.0.0.1 üzerinden açılır.
+#   docker compose up -d --build                      -> veritabanı + API + web (http://127.0.0.1:8080)
+#   docker compose --profile test run --rm api-tests  -> backend entegrasyon testleri
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: isg
+      POSTGRES_USER: isg
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env dosyasında POSTGRES_PASSWORD tanımlayın}
+    volumes:
+      - isg-db:/var/lib/postgresql/data
+    # Veritabanı dışarıya açılmaz; yalnızca compose ağı içindeki API erişir.
+    # Elle sorgu için: docker compose exec db psql -U isg -d isg
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U isg -d isg"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build:
+      context: ./backend
+      target: runtime
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${API_ENVIRONMENT:-Development}
+      ConnectionStrings__Default: Host=db;Database=isg;Username=isg;Password=${POSTGRES_PASSWORD}
+      Seed__AdminEmail: ${SEED_ADMIN_EMAIL:-}
+      Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
+    volumes:
+      - isg-keys:/keys
+    ports:
+      # Vite geliştirme sunucusu (npm run dev) API'ye buradan ulaşır.
+      - "127.0.0.1:5080:8080"
+
+  web:
+    build:
+      context: ./web
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8080:80"
+
+  # ---- Test profili ----
+  db-test:
+    profiles: ["test"]
+    image: postgres:17
+    environment:
+      POSTGRES_USER: test
+      POSTGRES_PASSWORD: test
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U test"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  api-tests:
+    profiles: ["test"]
+    build:
+      context: ./backend
+      target: test
+    depends_on:
+      db-test:
+        condition: service_healthy
+    environment:
+      ISG_TEST_CONNECTION: Host=db-test;Username=test;Password=test
+
+volumes:
+  isg-db:
+  isg-keys:

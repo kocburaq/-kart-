@@ -1,0 +1,73 @@
+@import 'tailwindcss';
+
+/*
+  Tema: kakao / altın / krem / antrasit. Marka logosu koda gömülmez; admin ileride logo yükler.
+  Açık ve koyu tema işletim sistemi tercihine göre seçilir.
+*/
+@theme {
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --color-bg: #f7f3ec;
+  --color-surface: #ffffff;
+  --color-surface-2: #f1ebe1;
+  --color-border: #e2d8c9;
+  --color-text: #2a211b;
+  --color-muted: #6f6258;
+  --color-brand: #3b2a20;
+  --color-brand-fg: #fbf7f0;
+  --color-accent: #b8892f;
+  --color-accent-soft: #f4e8cc;
+  --color-ok: #2f7a4f;
+  --color-ok-soft: #e1f1e6;
+  --color-warn: #9a6a00;
+  --color-warn-soft: #fbefcf;
+  --color-danger: #b23a32;
+  --color-danger-soft: #f8e1de;
+  --color-info: #2f5f8a;
+  --color-info-soft: #e1ecf6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #17120f;
+    --color-surface: #211a16;
+    --color-surface-2: #2a221d;
+    --color-border: #3a3029;
+    --color-text: #f1e9df;
+    --color-muted: #b0a396;
+    --color-brand: #d7b56a;
+    --color-brand-fg: #1b1410;
+    --color-accent: #d7b56a;
+    --color-accent-soft: #3a2f1b;
+    --color-ok: #6cc08e;
+    --color-ok-soft: #1d3326;
+    --color-warn: #e2b54a;
+    --color-warn-soft: #3a2f14;
+    --color-danger: #ef7d73;
+    --color-danger-soft: #3d1f1c;
+    --color-info: #7fb0dc;
+    --color-info-soft: #1b2b3a;
+  }
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+dialog::backdrop {
+  background: rgb(20 14 10 / 0.45);
+}

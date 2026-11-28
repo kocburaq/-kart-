@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <!--
+      Windows Akıllı Uygulama Denetimi, yerelde derlenen imzasız .exe başlatıcılarını (apphost) ve bunların
+      yüklediği DLL'leri engelleyebiliyor. Uygulamalar ve testler imzalı "dotnet" ana süreciyle çalıştırılır.
+    -->
+    <UseAppHost>false</UseAppHost>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+  </PropertyGroup>
+</Project>
