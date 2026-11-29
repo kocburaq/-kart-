@@ -5,6 +5,8 @@ using Isg.Api.Common;
 using Isg.Api.Data;
 using Isg.Api.Domain;
 using Isg.Api.Features;
+using Isg.Api.Forms;
+using Isg.Api.Permits;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
@@ -22,6 +24,7 @@ builder.Services.AddDbContext<IsgDbContext>(o => o
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<AuditLog>();
+builder.Services.AddScoped<PermitService>();
 builder.Services.AddIsgAuth();
 
 // Oturum çerezlerini imzalayan anahtarlar kalıcı olmalı; aksi halde her yeniden başlatmada herkes çıkış yapar.
@@ -72,6 +75,8 @@ app.MapGet("/health", async (IsgDbContext db) =>
 app.MapAuthEndpoints();
 app.MapAdminUserEndpoints();
 app.MapCompanyEndpoints();
+app.MapTemplateEndpoints();
+app.MapPermitEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {
@@ -81,6 +86,8 @@ using (var scope = app.Services.CreateScope())
 
     var seed = app.Configuration.GetSection("Seed").Get<SeedOptions>() ?? new SeedOptions();
     await DbSeeder.SeedAsync(scope.ServiceProvider, seed, logger);
+    await TemplateSeeder.SeedAsync(
+        scope.ServiceProvider.GetRequiredService<IsgDbContext>(), scope.ServiceProvider.GetRequiredService<TimeProvider>(), logger);
 }
 
 app.Run();

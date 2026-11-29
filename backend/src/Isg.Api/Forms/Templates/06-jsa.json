@@ -1,0 +1,60 @@
+{
+  "code": "jsa",
+  "name": "İş Tehlike Analizi (İTA-JSA)",
+  "shortCode": "JSA",
+  "kind": "Supplement",
+  "sourceNote": "METSA-TUR-COR-071 Rev.01 kâğıt formunun fotoğrafından aktarıldı.",
+  "schema": {
+    "title": "İŞ TEHLİKE ANALİZİ (İTA-JSA)",
+    "documentNo": "METSA-TUR-COR-071",
+    "intro": "Orta ve yüksek riskli işler için doldurulur. Risk skoru 9–10 olan işlerde müdür onayı gerekir.",
+    "sections": [
+      {
+        "id": "genel",
+        "title": "Genel bilgiler",
+        "fields": [
+          { "id": "yer", "type": "text", "label": "İşin yapılacağı yer", "required": true, "maxLength": 300 },
+          { "id": "yapilacakIs", "type": "text", "label": "Yapılacak iş", "required": true, "maxLength": 500 }
+        ]
+      },
+      {
+        "id": "analiz",
+        "title": "Analiz",
+        "fields": [
+          {
+            "id": "adimlar",
+            "type": "table",
+            "label": "İş adımları, tehlikeler ve önlemler",
+            "required": true,
+            "minRows": 1,
+            "maxRows": 30,
+            "tableColumns": [
+              { "id": "adim", "label": "İş adımları", "required": true },
+              { "id": "tehlike", "label": "Tehlike", "required": true },
+              { "id": "onlemler", "label": "Önlemler", "required": true },
+              { "id": "sorumlu", "label": "Sorumlu", "required": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hazirlayanlar",
+        "title": "Hazırlayanlar",
+        "fields": [
+          { "id": "hzAlan", "type": "signature", "label": "Alan sorumlusu", "signerRole": "AreaOwner", "stage": "start" },
+          { "id": "hzYetkili", "type": "signature", "label": "İşi yapacak yetkili", "signerRole": "PermitAuthority", "stage": "start" },
+          { "id": "hzIsg", "type": "signature", "label": "İSG", "signerRole": "HseSpecialist", "stage": "start" },
+          { "id": "hzFirma", "type": "signature", "label": "Yüklenici firma sorumlusu", "signerRole": "CompanyRep", "stage": "start" },
+          { "id": "mudurOnayi", "type": "signature", "label": "RDS 9–10 müdür onayı", "signerRole": "Manager", "stage": "start" }
+        ]
+      },
+      {
+        "id": "bilgilendirme",
+        "title": "Çalışacak kişilerin bilgilendirilmesi",
+        "fields": [
+          { "id": "ekipImza", "type": "signature", "label": "Çalışacak kişiler", "signerRole": "Worker", "stage": "team", "statement": "İş adımları, tehlikeler ve alınacak önlemler hakkında bilgilendirildim." }
+        ]
+      }
+    ]
+  }
+}

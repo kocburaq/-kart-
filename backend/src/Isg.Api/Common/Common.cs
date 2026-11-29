@@ -17,6 +17,11 @@ public static class Err
 
     public static IResult Problem(int status, string message, string code) =>
         Results.Problem(statusCode: status, title: message, extensions: new Dictionary<string, object?> { ["code"] = code });
+
+    /// <summary>Ayrıntılı hata listesi taşıyan yanıt (örn. şema hataları, eksik alanlar).</summary>
+    public static IResult WithDetails(int status, string message, string code, object details) =>
+        Results.Problem(statusCode: status, title: message,
+            extensions: new Dictionary<string, object?> { ["code"] = code, ["details"] = details });
 }
 
 public static class ClaimNames

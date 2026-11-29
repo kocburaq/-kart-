@@ -2,11 +2,14 @@
 export class ApiError extends Error {
   readonly status: number
   readonly code: string | null
+  /** Ayrıntılı hata listesi (örn. eksik alanlar, şema hataları). */
+  readonly details: unknown
 
-  constructor(status: number, message: string, code: string | null) {
+  constructor(status: number, message: string, code: string | null, details?: unknown) {
     super(message)
     this.status = status
     this.code = code
+    this.details = details
   }
 }
 
@@ -41,23 +44,26 @@ async function request<T>(method: string, url: string, body?: unknown): Promise<
 
   let title: string | null = null
   let code: string | null = null
+  let details: unknown
   try {
     const problem = await res.json()
     title = typeof problem?.title === 'string' ? problem.title : null
     code = typeof problem?.code === 'string' ? problem.code : null
+    details = problem?.details
   } catch {
     /* gövde JSON değil */
   }
   // Uygulamanın kendi hataları `code` taşır ve Türkçe başlıklıdır; çerçevenin İngilizce
   // varsayılan başlıkları yerine durum koduna göre Türkçe karşılık gösterilir.
   const message = (code && title) || FALLBACK[res.status] || `İstek başarısız oldu (${res.status}).`
-  throw new ApiError(res.status, message, code)
+  throw new ApiError(res.status, message, code, details)
 }
 
 export const api = {
   get: <T>(url: string) => request<T>('GET', url),
   post: <T = void>(url: string, body: unknown = {}) => request<T>('POST', url, body),
   put: <T = void>(url: string, body: unknown) => request<T>('PUT', url, body),
+  del: <T = void>(url: string) => request<T>('DELETE', url),
 }
 
 export function errorMessage(e: unknown): string {

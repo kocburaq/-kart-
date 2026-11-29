@@ -5,7 +5,7 @@ import { Link } from 'react-router'
 import { Alert, Badge, Card, Field, Input, PageHeader, Button, Spinner, Table, Td, Th, EmptyState } from '@/components/ui'
 import { api, errorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
-import { ROLE_LABELS, STATUS_LABELS, type Company, type Me, type Staff, type UserListItem } from '@/lib/types'
+import { ROLE_LABELS, STATUS_LABELS, type Company, type Me, type PermitListItem, type Staff, type UserListItem } from '@/lib/types'
 import { ChangePasswordForm } from './AuthPages'
 import { useState, type FormEvent } from 'react'
 import { statusTone } from './adminShared'
@@ -27,8 +27,7 @@ function StatCard({ label, value, to, icon: Icon }: { label: string; value: Reac
 }
 
 const UPCOMING = [
-  { icon: ClipboardCheck, title: 'Dijital iş izni kartları', text: 'Ana form, ek izinler (yüksekte çalışma, sıcak işlem, kapalı alan…), tam önizleme.' },
-  { icon: UserCheck, title: 'Onay akışı', text: 'Mühendis kontrolü, çalışan imzaları, alan sorumlusu, vardiya mühendisi, işi yapacak yetkili.' },
+  { icon: UserCheck, title: 'Onay akışı', text: 'Mühendis kontrolü, çalışan imzaları, alan sorumlusu, vardiya mühendisi, işi yapacak yetkili; süre uyarıları ve kapanış.' },
   { icon: Map, title: 'Saha haritası ve QR', text: 'Hat ve bölge bazlı izin takibi, çakışma uyarısı.' },
   { icon: ShieldAlert, title: 'Denetim ve acil durum', text: 'Uygunsuzluk kaydı, durdurma ve alarm kilidi.' },
 ]
@@ -45,6 +44,7 @@ export function DashboardPage() {
   })
   const companies = useQuery({ queryKey: ['companies', false], queryFn: () => api.get<Company[]>('/api/companies'), enabled: isFactory })
   const staff = useQuery({ queryKey: ['my-company-staff'], queryFn: () => api.get<Staff[]>('/api/my-company/staff'), enabled: hasRole('CompanyRep') })
+  const permits = useQuery({ queryKey: ['permits', ''], queryFn: () => api.get<PermitListItem[]>('/api/permits') })
 
   if (!me) return null
   const firstName = me.fullName.split(' ')[0]
@@ -62,6 +62,7 @@ export function DashboardPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <StatCard label="İş izinleri" value={permits.data?.length ?? '…'} to="/izinler" icon={ClipboardCheck} />
         {isAdmin && (
           <StatCard label="Onay bekleyen hesap" value={pending.data?.length ?? '…'} to="/yonetim/kullanicilar" icon={UserCheck} />
         )}

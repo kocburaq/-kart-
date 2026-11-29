@@ -3,7 +3,7 @@
 Kâğıt iş izni kartlarını (ana form + yüksekte çalışma, sıcak işlem, kapalı alan, kurtarma planı, JSA…)
 dijitalleştiren, onay akışını, saha takibini ve denetimi tek yerde toplayan platform.
 
-> **Durum: yerel pilot, Faz 1.** Üretim kullanımına hazır değildir. Gerçek kişisel veri ve resmî iş izinleri
+> **Durum: yerel pilot, Faz 2.** Üretim kullanımına hazır değildir. Gerçek kişisel veri ve resmî iş izinleri
 > için IT/İSG ve veri koruma onayı gerekir. Orijinal kâğıt formların fotoğrafları referans olarak
 > `../İSG İzin Projesi/izin belgeleri` klasöründedir.
 
@@ -19,6 +19,20 @@ dijitalleştiren, onay akışını, saha takibini ve denetimi tek yerde toplayan
 | Admin | Son aktif admin korunur (yetkisi alınamaz, askıya alınamaz) |
 | Firmalar | Firma yönetimi; firma yetkilisi yalnızca kendi personelini görür |
 | İşlem kaydı | Tüm işlemler `audit_log`'a yazılır; uygulama ve veritabanı tetikleyicisi değişiklik/silmeyi engeller |
+
+## Faz 2: form motoru ve iş kartı
+
+| Alan | İçerik |
+|---|---|
+| Form şeması | Formlar kodda değil, JSON şema olarak tutulur (`backend/src/Isg.Api/Forms/Templates`). Alan tipleri: metin, sayı, tarih/saat, seçim (çoklu, "Diğer", kilitli), kontrol listesi (Evet/Hayır/Gerekli değil, alt seçenekler), risk skoru, tablo, imza, bilgi |
+| Hazır formlar | Ana İş İzin Formu (1.1–3.1, A–N risk kontrol listesi), Yüksekte Çalışma (27 madde), Sıcak İşlem (14), Kapalı Alan (14 + ölçümler), Kurtarma Planı, İTA-JSA. Kâğıt fotoğraflarından aktarıldı; orijinalle madde madde karşılaştırılmalı |
+| Ek form bağlama | Ana formda 1.3/1.4 seçimine göre ek formlar otomatik bağlanır (Sınırlandırılmış Alan → Kapalı Alan + Kurtarma Planı). Dijital formu olmayan izinler için "kâğıt formla yürütülür" uyarısı |
+| Kurallar (sunucuda) | Zorunlu alanlar, "Hayır/Uygun değil" cevabı gönderimi engeller, risk ≥ 5'te JSA veya SOP zorunlu, ekip lideri, ekip yalnızca firmanın aktif çalışanları, tarih bugün–90 gün |
+| Kart düzenleyici | Açılır/kapanır kart ağacı (form ve bölüm bazında eksik sayısı), otomatik kayıt, çakışmada son hâli yükleme |
+| Tam önizleme | Gönderimden önce tüm belge (boş alanlar ve bekleyen imzalar dahil); yalnızca önizlenen belge sürümü gönderilebilir. Gönderilen kart kilitlenir |
+| Şablon sürümleri | Yayınlanmış sürüm değiştirilemez; admin yeni taslak sürüm oluşturup yayınlar, mevcut kartlar eski sürümde kalır |
+
+İmzalar, onay sırası, süre ve kapanış Faz 3'te çalışır hale gelecek; şimdilik imza alanları "bekleniyor" olarak görünür.
 
 ## Çalıştırma (Docker)
 
@@ -45,6 +59,12 @@ Backend entegrasyon testleri gerçek PostgreSQL 17 üzerinde, Docker içinde ça
 
 ```powershell
 docker compose --profile test run --rm api-tests
+```
+
+Veritabanı şeması değiştiğinde yeni migration (Docker içindeki .NET SDK ile):
+
+```powershell
+cd backend; .\new-migration.ps1 MigrationAdi
 ```
 
 Frontend tip denetimi ve derleme:
@@ -85,7 +105,7 @@ compose.yaml            db, api, web (+ test profili)
 
 ## Sonraki fazlar
 
-1. **Form motoru**: JSON şema tabanlı şablonlar, altı orijinal formun dijitalleştirilmesi, açılır/kapanır kart ağacı, gönderim öncesi tam önizleme
+1. ~~**Form motoru**~~ (Faz 2'de tamamlandı)
 2. **İzin yaşam döngüsü**: sıralı onaylar, imza + fotoğraf, süre uyarıları (30/10 dk), otomatik pasif, 30 dk tampon, uzatma, durdurma, kapanış, acil durum kilidi
 3. **Saha**: 2D harita (hat A/B/C), çakışma uyarısı, QR, denetim ve uygunsuzluk
 4. **Yapay zekâ form tasarımcısı**: fotoğraf/PDF'ten şablon taslağı, İSG onayı olmadan yayın yok

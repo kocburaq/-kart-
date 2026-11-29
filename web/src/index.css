@@ -71,3 +71,24 @@ body {
 dialog::backdrop {
   background: rgb(20 14 10 / 0.45);
 }
+
+/* Yazdırırken her zaman açık tema ve kâğıda uygun kenar boşlukları. */
+@media print {
+  :root {
+    --color-bg: #ffffff;
+    --color-surface: #ffffff;
+    --color-surface-2: #f4f1ec;
+    --color-border: #cfc6b8;
+    --color-text: #000000;
+    --color-muted: #4a4038;
+    --color-brand: #3b2a20;
+    --color-brand-fg: #ffffff;
+  }
+  @page {
+    margin: 12mm;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+}

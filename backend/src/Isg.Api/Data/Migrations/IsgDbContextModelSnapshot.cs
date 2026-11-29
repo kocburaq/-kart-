@@ -22,6 +22,8 @@ namespace Isg.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.HasSequence("permit_serial");
+
             modelBuilder.Entity("Isg.Api.Domain.AuditEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -117,6 +119,282 @@ namespace Isg.Api.Data.Migrations
                         .HasDatabaseName("ix_companies_name");
 
                     b.ToTable("companies", (string)null);
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.FormTemplate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("ShortCode")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)")
+                        .HasColumnName("short_code");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("SourceNote")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("source_note");
+
+                    b.HasKey("Id")
+                        .HasName("pk_form_templates");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_form_templates_code");
+
+                    b.ToTable("form_templates", (string)null);
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.FormTemplateVersion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ChangeNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("change_note");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid?>("CreatedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<DateTimeOffset?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("published_at");
+
+                    b.Property<Guid?>("PublishedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("published_by_id");
+
+                    b.Property<string>("Schema")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("schema");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TemplateId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("template_id");
+
+                    b.Property<int>("Version")
+                        .HasColumnType("integer")
+                        .HasColumnName("version");
+
+                    b.HasKey("Id")
+                        .HasName("pk_form_template_versions");
+
+                    b.HasIndex("TemplateId", "Status")
+                        .IsUnique()
+                        .HasDatabaseName("ix_form_template_versions_template_id_status")
+                        .HasFilter("status IN ('Published', 'Draft')");
+
+                    b.HasIndex("TemplateId", "Version")
+                        .IsUnique()
+                        .HasDatabaseName("ix_form_template_versions_template_id_version");
+
+                    b.ToTable("form_template_versions", (string)null);
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.Permit", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("CompanyId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("company_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at");
+
+                    b.Property<Guid>("CreatedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<TimeOnly>("EndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("end_time");
+
+                    b.Property<int>("Revision")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("revision");
+
+                    b.Property<string>("SerialNo")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("serial_no");
+
+                    b.Property<TimeOnly>("StartTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("start_time");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("status");
+
+                    b.Property<DateTimeOffset?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<Guid?>("SubmittedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("submitted_by_id");
+
+                    b.Property<int?>("SubmittedRevision")
+                        .HasColumnType("integer")
+                        .HasColumnName("submitted_revision");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at");
+
+                    b.Property<Guid>("UpdatedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by_id");
+
+                    b.Property<DateOnly>("WorkDate")
+                        .HasColumnType("date")
+                        .HasColumnName("work_date");
+
+                    b.HasKey("Id")
+                        .HasName("pk_permits");
+
+                    b.HasIndex("SerialNo")
+                        .IsUnique()
+                        .HasDatabaseName("ix_permits_serial_no");
+
+                    b.HasIndex("WorkDate")
+                        .HasDatabaseName("ix_permits_work_date");
+
+                    b.HasIndex("CompanyId", "Status")
+                        .HasDatabaseName("ix_permits_company_id_status");
+
+                    b.ToTable("permits", (string)null);
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.PermitForm", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Data")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("PermitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("permit_id");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer")
+                        .HasColumnName("sort_order");
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("source");
+
+                    b.Property<Guid>("TemplateVersionId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("template_version_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_permit_forms");
+
+                    b.HasIndex("PermitId")
+                        .HasDatabaseName("ix_permit_forms_permit_id");
+
+                    b.HasIndex("TemplateVersionId")
+                        .HasDatabaseName("ix_permit_forms_template_version_id");
+
+                    b.ToTable("permit_forms", (string)null);
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.PermitMember", b =>
+                {
+                    b.Property<Guid>("PermitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("permit_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<bool>("IsLeader")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_leader");
+
+                    b.HasKey("PermitId", "UserId")
+                        .HasName("pk_permit_members");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_permit_members_user_id");
+
+                    b.ToTable("permit_members", (string)null);
                 });
 
             modelBuilder.Entity("Isg.Api.Domain.User", b =>
@@ -239,6 +517,68 @@ namespace Isg.Api.Data.Migrations
                     b.ToTable("user_roles", (string)null);
                 });
 
+            modelBuilder.Entity("Isg.Api.Domain.FormTemplateVersion", b =>
+                {
+                    b.HasOne("Isg.Api.Domain.FormTemplate", "Template")
+                        .WithMany("Versions")
+                        .HasForeignKey("TemplateId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_form_template_versions_form_templates_template_id");
+
+                    b.Navigation("Template");
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.Permit", b =>
+                {
+                    b.HasOne("Isg.Api.Domain.Company", "Company")
+                        .WithMany()
+                        .HasForeignKey("CompanyId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_permits_companies_company_id");
+
+                    b.Navigation("Company");
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.PermitForm", b =>
+                {
+                    b.HasOne("Isg.Api.Domain.Permit", null)
+                        .WithMany("Forms")
+                        .HasForeignKey("PermitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_permit_forms_permits_permit_id");
+
+                    b.HasOne("Isg.Api.Domain.FormTemplateVersion", "TemplateVersion")
+                        .WithMany()
+                        .HasForeignKey("TemplateVersionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_permit_forms_form_template_versions_template_version_id");
+
+                    b.Navigation("TemplateVersion");
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.PermitMember", b =>
+                {
+                    b.HasOne("Isg.Api.Domain.Permit", null)
+                        .WithMany("Members")
+                        .HasForeignKey("PermitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_permit_members_permits_permit_id");
+
+                    b.HasOne("Isg.Api.Domain.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_permit_members_users_user_id");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Isg.Api.Domain.User", b =>
                 {
                     b.HasOne("Isg.Api.Domain.Company", "Company")
@@ -263,6 +603,18 @@ namespace Isg.Api.Data.Migrations
             modelBuilder.Entity("Isg.Api.Domain.Company", b =>
                 {
                     b.Navigation("Staff");
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.FormTemplate", b =>
+                {
+                    b.Navigation("Versions");
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.Permit", b =>
+                {
+                    b.Navigation("Forms");
+
+                    b.Navigation("Members");
                 });
 
             modelBuilder.Entity("Isg.Api.Domain.User", b =>

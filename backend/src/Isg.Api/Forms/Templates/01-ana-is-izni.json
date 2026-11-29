@@ -1,0 +1,324 @@
+{
+  "code": "ana-is-izni",
+  "name": "İş İzin Formu (ana form)",
+  "shortCode": "ANA",
+  "kind": "Main",
+  "sourceNote": "Kâğıt İş İzin Formu ön ve arka yüzünden aktarıldı. Risk renk eşikleri ve 'Hayır' cevabının gönderimi engellemesi İSG onayı bekleyen varsayımlardır.",
+  "schema": {
+    "title": "İŞ İZİN FORMU",
+    "intro": "Her çalışma için ana iş izin formu zorunludur. 1.4'te seçilen ek izinler bu karta bağlanır. İzin günlüktür; kapsam değişirse yeni izin açılır.",
+    "sections": [
+      {
+        "id": "genel",
+        "title": "Ünite / yer / ekipman",
+        "fields": [
+          { "id": "uniteYerEkipman", "type": "text", "label": "Ünite / Yer / Ekipman", "required": true, "maxLength": 300 },
+          { "id": "mocNo", "type": "text", "label": "MOC No", "maxLength": 50 },
+          { "id": "boysNo", "type": "text", "label": "BOYS No", "maxLength": 50 }
+        ]
+      },
+      {
+        "id": "tanim",
+        "title": "1.1 İşin tanımı",
+        "fields": [
+          { "id": "isinTanimi", "type": "textarea", "label": "İşin tanımı", "required": true, "maxLength": 3000, "placeholder": "Yapılacak işi, kullanılacak yöntemi ve kapsamı açıkça yazın." }
+        ]
+      },
+      {
+        "id": "risk",
+        "title": "1.2 Risk skoru",
+        "fields": [
+          {
+            "id": "riskSkoru",
+            "type": "riskScore",
+            "label": "Risk skoru",
+            "required": true,
+            "help": "Son skora göre renkli kutu işaretlenir. Renk eşikleri geçici varsayımdır; İSG tarafından onaylanmalıdır.",
+            "factors": [
+              { "id": "kazaSonucu", "label": "Olası kaza sonucu", "min": 0, "max": 6, "help": "İş esnasında bir şeyler ters gittiğinde oluşabilecek durum. İlkyardım yaralanması: 0–2 · Kayıp zamanlı kaza olasılığı: 3–4 · Uzuv kaybı, ölüm gibi riskler: 5–6" },
+              { "id": "siklik", "label": "İşin sıklığı", "min": 0, "max": 2, "help": "Sık yapılıyorsa (iki haftada bir): 0 · Üç ayda bir gibi aralıkta: 1 · Az yapılıyorsa (yalnızca bakım döneminde): 2" },
+              { "id": "karmasiklik", "label": "İşin karmaşıklığı", "min": 0, "max": 2, "help": "Birden fazla birim veya çok sayıda iş adımı: 2 · Orta karmaşıklık: 1 · Basit iş: 0" }
+            ],
+            "bands": [
+              { "max": 4, "label": "Düşük risk", "tone": "ok" },
+              { "max": 8, "label": "Orta risk", "tone": "warn" },
+              { "max": 10, "label": "Yüksek risk", "tone": "danger" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "yontem",
+        "title": "1.3 Kontrol yöntemi",
+        "fields": [
+          {
+            "id": "kontrolYontemi",
+            "type": "choice",
+            "label": "Kontrol yöntemi",
+            "multiple": true,
+            "required": true,
+            "options": [
+              { "value": "risk-kontrol-listesi", "label": "Risk Kontrol Listesi", "detail": "Tüm işlerde doldurulur.", "locked": true },
+              { "value": "jsa", "label": "İş Tehlike Analizi (JSA)", "detail": "Orta ve yüksek riskli işler için doldurulur.", "attach": ["jsa"] },
+              { "value": "sop", "label": "Yazılı Prosedür (SOP/SMP)", "detail": "İSG onaylı yazılı prosedür varsa İş Tehlike Analizi yerine kullanılabilir." }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sertifika",
+        "title": "1.4 Sertifika ve planlar (ek izinler)",
+        "description": "Seçilen izinlerin dijital formu karta ek olarak bağlanır. Dijital formu henüz tanımlanmamış izinler kâğıt formla yürütülür.",
+        "fields": [
+          {
+            "id": "ekIzinler",
+            "type": "choice",
+            "label": "Gerekli sertifika ve planlar",
+            "multiple": true,
+            "columnCount": 3,
+            "options": [
+              { "value": "sicak-islem", "label": "Sıcak İşlem", "attach": ["sicak-islem"] },
+              { "value": "yuksekte-calisma", "label": "Yüksekte Çalışma", "attach": ["yuksekte-calisma"] },
+              { "value": "kaldirma-plani", "label": "Kaldırma Planı" },
+              { "value": "kurtarma-plani", "label": "Kurtarma Planı", "attach": ["kurtarma-plani"] },
+              { "value": "sinirlandirilmis-alan", "label": "Sınırlandırılmış Alan", "detail": "Kapalı alan izni ve kurtarma planı birlikte bağlanır.", "attach": ["kapali-alan", "kurtarma-plani"] },
+              { "value": "yuk-kaldirma", "label": "Yük Kaldırma" },
+              { "value": "cevresel-etki", "label": "Çevresel Etki Formu" },
+              { "value": "hijyen", "label": "Hijyen Formu" },
+              { "value": "elektrik-loto", "label": "Elektrik İzolasyon LOTO" },
+              { "value": "mekanik-loto", "label": "Mekanik İzolasyon LOTO" },
+              { "value": "amonyak-makine", "label": "Amonyak Makine" },
+              { "value": "amonyak-hat", "label": "Amonyak Hat" },
+              { "value": "yuksek-gerilim", "label": "Yüksek Gerilim" },
+              { "value": "kimyasal", "label": "Kimyasal" },
+              { "value": "radyasyon", "label": "Radyasyon" },
+              { "value": "hat-kesme", "label": "Hat Kesme İzni" },
+              { "value": "cukur-kazi", "label": "Çukur & Kazı" },
+              { "value": "yikim", "label": "Yıkım" }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "kontrol-listesi",
+        "title": "2.2 Risk kontrol listesi",
+        "description": "Tüm işler için doldurulur. Her tehlike için alınacak tedbirler uygulanıyor mu?",
+        "fields": [
+          {
+            "id": "riskKontrol",
+            "type": "checklist",
+            "label": "Risk kontrol listesi",
+            "required": true,
+            "answers": [
+              { "value": "evet", "label": "Evet", "tone": "ok" },
+              { "value": "hayir", "label": "Hayır", "tone": "danger" },
+              { "value": "gerekli-degil", "label": "Gerekli değil", "tone": "neutral" }
+            ],
+            "blockingAnswers": ["hayir"],
+            "items": [
+              { "id": "A", "code": "A", "label": "Yüksekten düşme", "detail": "Yer seviyesinin üstünde, altında veya yer seviyesinde olduğuna bakılmaksızın, düşüldüğünde yaralanılabilecek her yerde paraşüt tipi emniyet kemeri kullanılacak. Emniyet kemeri sağlam bir yere bağlanacak. Mobil platform kullanılacaksa tekerlekleri sabitlenecek. MERDİVEN sadece şu özel durumlarda kullanılacaktır: iş ağır ve yorucu bir çalışma gerektirmeyecek; kısa süreli olacak, 30 dakikayı aşmayacak; üzerinde tek kişi olacak. Üç nokta kontağı kuralı ile çalışılacak; her iki ayak ve bir el merdivenin basamağı üzerinde olacak." },
+              { "id": "B", "code": "B", "label": "Kayma, takılma, düşme", "detail": "Yürüme yolları kullanılacak. Ayağa takılacak parçalar çalışma ortamından uzaklaştırılacak; kaldırılamıyorsa uyarı işaretleri konulacak. Kimyasal madde, yağ vb. sızıntı ve döküntüleri ilgili absorban madde kullanılarak emdirilecek ve silinecek. Çalışma zeminleri temiz tutulacak." },
+              { "id": "C", "code": "C", "label": "Yanıcı / parlayıcılar – yangın / patlama riski", "detail": "Yanıcı/parlayıcılar uygun koşullarda stoklanacak, standartlara uygun halde kullanılacak. Yangın ve patlama riski olan atmosferlerde gerekli önlemler alınacak, acil durum ekipleri ve senaryoları hazır olacak. Patlama / yangın yaşanmışsa, sonrasında havalandırma yapılacak, oksijen seviyesi normale dönmeden alana girilmeyecek." },
+              { "id": "D", "code": "D", "label": "Elektrik çarpması", "detail": "Enerji kesilir ve topraklama yapılır, kumanda panosu kilitlenir, kilidi iş bitimine kadar saha sorumlusunda kalır. Çalışma yapıldığına dair uyarı yazısı asılır. Çalışma alanında gerekliyse mahalli topraklama yapılır. Test gerilimi uygulamalarında gerilim verilen cihazla emniyet mesafesinin korunması sağlanır, uyarıcı şerit çekilir. Enerji altında (1 kV üzeri) açma/kapama ile devreye alma işlemlerinde YG iş güvenlik ayakkabısı, izole eldiven, izole bant, sehpa, ıstaka kullanılır." },
+              { "id": "E", "code": "E", "label": "Hareketli makina / döner aksamlar", "detail": "Makinalarda uygun koruyucular ve emniyet switchleri olacak. Tüm bu aksamın periyodik kontrolleri yapılacak. SOP ve eğitim kayıtları ulaşılabilir olacak." },
+              { "id": "F", "code": "F", "label": "Sıcak su & buhar, basınçlı hava", "detail": "Hatlar kullanılan basınca uygun özellikte olacak; boru çapı, et kalınlığı vb. Tahliye valfi vb. aksamları eksiksiz olacak. Tüm aksamların periyodik kontrolleri yapılacak ve kayıtlar tutulacak. Bu hatlarda yapılan çalışmalarda uygun KKE kullanılacak, personel eğitimleri verilmiş, SOP'ler uygun noktalara asılmış olacak." },
+              { "id": "G", "code": "G", "label": "Kimyasal maddeler", "detail": "Kullanılan kimyasalların MSDS'leri ulaşılabilir olacak. Çalışan, tehlikeli kimyasalların yönetimine ilişkin eğitimini tamamlayacak. Dökülme / sızıntı halinde alan çevrelenecek ve müdahale için absorben maddeler temin edilecek. Oluşan atıklar uygun şekilde bertaraf edilmek üzere işlem başlatılacak; çöpe atılmayacak. Maruz kalınan kimyasal tehlikeli ise yüz hariç tüm vücuda kimyasal geçirmeyen disposal tulumlar temin edilecek." },
+              { "id": "H", "code": "H", "label": "Toz / duman / uçuşan parçalar", "detail": "Uygun KKE'ler, koşullara göre tam yüz veya hava beslemeli gaz maskesi (B2-P2 tipi filtreli), FFP1/3 toz maskesi, koruyucu gözlük vb. kullanılacak. Çalışma öncesi alan havalandırılacak, havalandırmanın yeterli olması sağlanacak. Tozumaya sebep olmamak için mümkün olan her durumda yerdeki veya etraftaki partikülleri toplayabilecek elektrik süpürgesi kullanılacak. Maruz kalınan toz tehlikeli ise yüz hariç tüm vücuda toz geçirmeyen disposal tulumlar temin edilecek." },
+              { "id": "I", "code": "I", "label": "Sivri, keskin yüzeyler, çıkıntılı nesneler", "detail": "Makina ve teçhizat üzerindeki keskin / çıkıntılı yüzeyler için risk analizi çalışması yapılarak tüm tehlikeli alanlar belirlenecek. Keskin yüzeyler yumuşatılarak, kauçuk fitil vb. ile korumaya alınacak. Sivri yüzeyler için sünger, kauçuk fitil vb. kullanılacak, kafa korumaya yönelik uyarı levhaları asılacak." },
+              { "id": "J", "code": "J", "label": "Manuel işlem (elle taşıma-kaldırma) / ergonomik olmayan çalışma şartları", "detail": "Ergonomik koşullar gözden geçirilecek. Tekrarlanan hareketler için uygun otomasyon çözümleri araştırılacak. Ağırlık kaldırmada yasal sınırlar aşılmayacak. Çalışanlara doğru pozisyonda kaldırma/manuel işlemlere ilişkin eğitim verilecek. Çalışma alanında SOP'ler tanımlı olacak." },
+              { "id": "K", "code": "K", "label": "Düşen parçaların çarpması", "detail": "Parça düşme riski olan bölgelerde baret, iş ayakkabısı kullanılacak. Uyarı levhaları asılacak, çalışma yapılan alan sınırlandırılacak, geçişler engellenecek. Bu sağlanamıyorsa kontrollü geçiş yapılacak." },
+              { "id": "L", "code": "L", "label": "Gürültü", "detail": "Çalışma alanlarının gürültü haritaları çıkarılacak. Gürültülü alanlar için uygun kulaklık, kulak tıkacı vb. temin edilecek." },
+              { "id": "M", "code": "M", "label": "Uygun olmayan termal şartlar", "detail": "Uygun olmayan termal şartlar ve alınacak önlemler ilgili risk analizinde belirtilecek. Uygun çözümler mümkün olan en kısa sürede tamamlanacak. Çalışanlara uygun KKE'ler temin edilecek." },
+              { "id": "N", "code": "N", "label": "Fazla mesai / fiziksel yorgunluk / gece çalışma", "detail": "Çalışanların yasal sınırlar içerisinde çalıştıklarından emin olunacak. Gece çalışmalar için gerekli ilave önlemler alınacak." }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tehlikeler",
+        "title": "1.6 Tehlikeler",
+        "fields": [
+          {
+            "id": "isTehlikeleri",
+            "type": "choice",
+            "label": "İş ile ilgili tehlikeler",
+            "multiple": true,
+            "columnCount": 2,
+            "options": [
+              { "value": "takilma-kayma-dusme", "label": "Takılma / kayma / düşme" },
+              { "value": "sikisma-ezilme", "label": "Sıkışma / ezilme" },
+              { "value": "kesilme-asinma-delinme", "label": "Kesilme / aşınma / delinme" },
+              { "value": "kimyasal-maruziyet", "label": "Kimyasal maruziyet (amonyak, asit)" },
+              { "value": "hareketli-doner-ekipman", "label": "Hareketli / döner ekipman" },
+              { "value": "dusme-tehlikeli-cisimler", "label": "Düşme tehlikesi olan cisimler" },
+              { "value": "elle-tasima", "label": "El ile ağır taşıma / kaldırma" },
+              { "value": "yuk-carpmasi", "label": "Kaldırılan yükün çarpması / düşmesi" },
+              { "value": "kazi", "label": "Kazı tehlikeleri (çökme / boğulma)" },
+              { "value": "basinc", "label": "Basınç (basınçlı çalışan iş ekipmanı)" },
+              { "value": "radyasyon-maruziyeti", "label": "Radyasyona maruziyet" },
+              { "value": "sicak-soguk-cisim", "label": "Sıcak / soğuk cisimle temas" },
+              { "value": "elektrik-carpmasi", "label": "Elektrik çarpması" },
+              { "value": "diger", "label": "Diğer", "other": true }
+            ]
+          },
+          {
+            "id": "ortamTehlikeleri",
+            "type": "choice",
+            "label": "İş ortamı ile ilgili tehlikeler",
+            "multiple": true,
+            "columnCount": 2,
+            "options": [
+              { "value": "yanici-patlayici", "label": "Yanıcı / parlayıcı / patlayıcı madde" },
+              { "value": "toksik", "label": "Toksik madde (amonyak / …)" },
+              { "value": "korozif", "label": "Korozif madde (asit / kostik / …)" },
+              { "value": "bogucu-gaz", "label": "Boğucu gaz (azot / …)" },
+              { "value": "canli-hat", "label": "Canlı hat / ekipman" },
+              { "value": "sicak-soguk-yuzey", "label": "Sıcak / soğuk yüzey ve maddeler" },
+              { "value": "gurultu", "label": "Gürültü" },
+              { "value": "es-zamanli", "label": "Eş zamanlı çalışmalar" },
+              { "value": "dar-alan", "label": "Dar alanda çalışmalar" },
+              { "value": "yetersiz-aydinlatma", "label": "Yetersiz aydınlatma" },
+              { "value": "kendiliginden-yanma", "label": "Kendiliğinden yanma" },
+              { "value": "meteorolojik", "label": "Meteorolojik şartlar (rüzgâr / yağmur)" },
+              { "value": "suya-dusme", "label": "Suya düşme / boğulma" },
+              { "value": "trafik", "label": "Trafik" },
+              { "value": "radyasyon", "label": "Radyasyon" },
+              { "value": "biyolojik", "label": "Biyolojik (bakteri / virüs / haşere)" },
+              { "value": "yuksekte-calisma", "label": "Yüksekte çalışma" },
+              { "value": "diger", "label": "Diğer", "other": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "onlemler",
+        "title": "1.6 Önlemler",
+        "fields": [
+          {
+            "id": "onlemler",
+            "type": "choice",
+            "label": "Alınacak önlemler",
+            "multiple": true,
+            "required": true,
+            "columnCount": 2,
+            "options": [
+              { "value": "engelsiz-alan", "label": "Engelsiz ve temiz çalışma alanı sağlanması / engellerin işaretlenmesi" },
+              { "value": "platform-iskele", "label": "Platform / iskele / manlift / yaşam hattı" },
+              { "value": "keskin-asindirici", "label": "Keskin, sıvı ve aşındırıcı cisimlerin uzaklaştırılması / temasın önlenmesi" },
+              { "value": "kontrollu-ekipman", "label": "Bakımı yapılmış, kontrol edilmiş, geçerli kontrol etiketi olan ekipman" },
+              { "value": "sabit-koruyucu", "label": "Sabit koruyucular, güvenli mesafe" },
+              { "value": "tool-lanyard", "label": "Tool lanyard, malzeme kovası kullanılması, malzemelerin sabitlenmesi" },
+              { "value": "ergonomik-kaldirma", "label": "Ergonomik kaldırma" },
+              { "value": "onayli-ekipman", "label": "Onaylı ve hasarsız ekipman ve aksesuar kullan" },
+              { "value": "vinc-kurulum", "label": "Vincin uygun şekilde kurulması" },
+              { "value": "nezaretci", "label": "Sürekli nezaretçi, kurtarma planı" },
+              { "value": "bariyer", "label": "Çalışma alanının uygun şekilde bariyerlenmesi" },
+              { "value": "enerjili-sistem", "label": "Enerjili sistemde çalışma izni onaylı ve uygun elektrikli ekipman" },
+              { "value": "maddeler-temizlendi", "label": "Yanıcı / toksik / boğucu maddeler temizlendi" },
+              { "value": "gbf-onlemleri", "label": "Güvenlik bilgi formunda belirtilen önlemler alınacaktır" },
+              { "value": "kivilcimsiz", "label": "Kıvılcım çıkmayan ekipman ile çalışma" },
+              { "value": "yuzeyler-ortuldu", "label": "Sıcak / soğuk yüzeyler gösterildi / örtüldü" },
+              { "value": "koordinasyon", "label": "Çoklu işlerde koordinasyon sağlandı, ekipler bilgilendirildi" },
+              { "value": "ilave-aydinlatma", "label": "İlave aydınlatma" },
+              { "value": "tahliye-guzergahi", "label": "Riskli durum tahliye güzergâhını belirle" },
+              { "value": "islatma-azot", "label": "Islatma yapılması / azot sağlanması" },
+              { "value": "radyasyon-izolasyon", "label": "Radyasyon kaynakları izole edildi, doz hızı ölçümü yapıldı" },
+              { "value": "amonyak-ekipman", "label": "Amonyak ile güvenli çalışma ekipmanları" },
+              { "value": "diger", "label": "Diğer", "other": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "kkd",
+        "title": "1.7 Kişisel koruyucu donanımlar",
+        "fields": [
+          {
+            "id": "kkd",
+            "type": "choice",
+            "label": "Kullanılacak KKD",
+            "multiple": true,
+            "required": true,
+            "columnCount": 3,
+            "options": [
+              { "value": "gozluk", "label": "Gözlük" },
+              { "value": "is-ayakkabisi", "label": "İş ayakkabısı" },
+              { "value": "eldiven", "label": "Eldiven" },
+              { "value": "is-kiyafeti", "label": "İş kıyafeti" },
+              { "value": "kep", "label": "Kep" },
+              { "value": "baret", "label": "Baret" },
+              { "value": "cift-lanyard-kemer", "label": "Çift lanyardlı emniyet kemeri" },
+              { "value": "toz-tulum", "label": "Toza karşı dayanıklı tulum" },
+              { "value": "kimyasal-tulum", "label": "Kimyasala karşı dayanımlı tulum" },
+              { "value": "goggle", "label": "Goggle gözlük" },
+              { "value": "siperlik", "label": "Siperlik" },
+              { "value": "kimyasal-cizme-eldiven", "label": "Kimyasala dayanımlı çizme ve eldiven" },
+              { "value": "diphoterine", "label": "Diphoterine yıkama solüsyonu" },
+              { "value": "hijyen-eldiveni", "label": "Hijyen eldiveni" },
+              { "value": "ffp-maske", "label": "FFP2/FFP3 toz maskesi" },
+              { "value": "abek-maske", "label": "ABEK tipi filtreli maske" },
+              { "value": "temiz-hava-tuplu", "label": "Temiz hava tüplü maske" },
+              { "value": "kaynakci", "label": "Kaynakçı kıyafeti, maske, eldiven" },
+              { "value": "ark-koruyucu", "label": "Ark koruyucu kıyafet (elektrikçi)" },
+              { "value": "amonyak-tulumu", "label": "Amonyak tulumu" },
+              { "value": "kurtarma-ekipmani", "label": "Kurtarma ekipmanları" },
+              { "value": "kulaklik", "label": "Kulaklık" },
+              { "value": "diger", "label": "Diğer", "other": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ek-bilgiler",
+        "title": "Ek talimatlar ve iş ekipmanları",
+        "fields": [
+          { "id": "ekTalimat", "type": "textarea", "label": "Ek talimat ve uyarılar", "maxLength": 2000 },
+          { "id": "ekipmanlar", "type": "textarea", "label": "Kullanılacak iş ekipmanları", "maxLength": 2000 }
+        ]
+      },
+      {
+        "id": "ekip-beyani",
+        "title": "İşi yapacak kişiler",
+        "fields": [
+          {
+            "id": "ekipImza",
+            "type": "signature",
+            "label": "İşi yapacak kişiler",
+            "signerRole": "Worker",
+            "stage": "team",
+            "statement": "Bu güvenli çalışma iznini okudum ve anladım. Operasyona ilişkin riskler tarafıma aktarıldı. Çalışma süresince maruz kalacağım risklerin bilincindeyim. İş izninde belirtilen tüm şartlara uyacağımı, güvenlik şartlarını ihlal etmeyeceğimi beyan ederim."
+          }
+        ]
+      },
+      {
+        "id": "onaylar",
+        "title": "2.1 Onaylar",
+        "fields": [
+          { "id": "onayAlan", "type": "signature", "label": "Alan sorumlusu", "signerRole": "AreaOwner", "stage": "start" },
+          { "id": "onayYetkili", "type": "signature", "label": "İşi yapacak yetkili", "signerRole": "PermitAuthority", "stage": "start" },
+          { "id": "onayIsg", "type": "signature", "label": "İş güvenliği uzmanı", "signerRole": "HseSpecialist", "stage": "start" }
+        ]
+      },
+      {
+        "id": "kapanis",
+        "title": "3.1 Kapatma / uzatma",
+        "fields": [
+          { "id": "uzatmaVardiya", "type": "signature", "label": "Vardiya mühendisi (uzatma)", "signerRole": "ShiftEngineer", "stage": "extend", "statement": "İş belirtilen gerekçe ile tamamlanmadı. Devam edecektir." },
+          { "id": "uzatmaAlan", "type": "signature", "label": "Alan sorumlusu (uzatma)", "signerRole": "AreaOwner", "stage": "extend" },
+          { "id": "kapanisYetkili", "type": "signature", "label": "İşi yapacak yetkili (kapanış)", "signerRole": "PermitAuthority", "stage": "close", "statement": "İş tamamlandı. İşyeri temiz, düzenli ve emniyetli bir şekilde teslim edildi." },
+          { "id": "kapanisAlan", "type": "signature", "label": "Alan sorumlusu (kapanış)", "signerRole": "AreaOwner", "stage": "close" }
+        ]
+      }
+    ],
+    "rules": [
+      {
+        "type": "requireOptionWhenRisk",
+        "riskField": "riskSkoru",
+        "atLeast": 5,
+        "field": "kontrolYontemi",
+        "anyOf": ["jsa", "sop"],
+        "message": "Risk skoru {score}: orta/yüksek riskli işlerde İş Tehlike Analizi (JSA) veya İSG onaylı yazılı prosedür (SOP/SMP) seçilmelidir."
+      }
+    ]
+  }
+}

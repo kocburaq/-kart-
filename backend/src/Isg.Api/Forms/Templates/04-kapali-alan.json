@@ -1,0 +1,89 @@
+{
+  "code": "kapali-alan",
+  "name": "Kapalı Alan İş İzni Formu",
+  "shortCode": "KA",
+  "kind": "Supplement",
+  "sourceNote": "Kâğıt formun fotoğrafından aktarıldı (14 madde). Ölçüm değerleri başlangıç onayında sahada girilecektir; orijinal baskıyla karşılaştırılmalıdır.",
+  "schema": {
+    "title": "KAPALI ALAN İŞ İZNİ FORMU",
+    "sections": [
+      {
+        "id": "genel",
+        "title": "Genel bilgiler",
+        "fields": [
+          { "id": "isKisaTanimi", "type": "textarea", "label": "İşin kısa tanımı", "required": true, "maxLength": 1000 },
+          { "id": "calismaYeri", "type": "text", "label": "Çalışma yeri", "required": true, "maxLength": 300 }
+        ]
+      },
+      {
+        "id": "adimlar",
+        "title": "Doğrulanacak adımlar",
+        "fields": [
+          {
+            "id": "kontrol",
+            "type": "checklist",
+            "label": "Aşağıda belirtilen adımları doğrulayın",
+            "required": true,
+            "answers": [
+              { "value": "uygun", "label": "Uygun", "tone": "ok" },
+              { "value": "uygun-degil", "label": "Uygun değil", "tone": "danger" },
+              { "value": "gereksiz", "label": "Gereksiz", "tone": "neutral" }
+            ],
+            "blockingAnswers": ["uygun-degil"],
+            "items": [
+              { "id": "m01", "label": "İşe başlamadan önce iş izin formunun kendisi açıkça görülebilecek şekilde iş alanına asılmaktadır." },
+              { "id": "m02", "label": "Girişten en az 1 saat öncesinde çalışılacak sınırlandırılmış alan boşaltılmakta ve temiz hale getirilmektedir.", "detail": "Alanın giriş öncesi ve giriş boyunca havalandırıldığından emin olun." },
+              { "id": "m03", "label": "Giriş öncesi oksijen seviyesi ölçülmektedir.", "detail": "%19,5 < O₂ < %23,5 olmalıdır." },
+              { "id": "m04", "label": "Çalışanlara sınırlandırılmış alana giriş, içinde çalışma ve çıkışa ilişkin riskler ve alınması gereken önlemlerin de anlatıldığı sağlık ve güvenlik eğitimi verilmiştir. Ekip çalışmaya yetkindir." },
+              { "id": "m05", "label": "Çalışma yapılacak sınırlandırılmış alanın türüne göre, çalışana uygun kişisel koruyucular temin edilmiş, uygunluğu kontrol edilmiştir.", "optionsRequired": true, "options": [
+                { "value": "parasut-kemer", "label": "Paraşüt tipi emniyet kemeri" },
+                { "value": "baret", "label": "Baret" },
+                { "value": "gozluk", "label": "Gözlük" },
+                { "value": "is-ayakkabisi", "label": "İş ayakkabısı" },
+                { "value": "eldiven", "label": "Eldiven" },
+                { "value": "koruyucu-tulum", "label": "Koruyucu tulum" },
+                { "value": "oksijen-tuplu-maske", "label": "Oksijen tüplü gaz maskesi" },
+                { "value": "hava-beslemeli-maske", "label": "Hava beslemeli yüz maskesi" },
+                { "value": "abek-maske", "label": "Kimyasal kartuşlu yüz maskesi (ABEK)" }
+              ] },
+              { "id": "m06", "label": "Tehlikeli gaz, kimyasal buhar vb. bulunma olasılığı olan alanlar için giriş öncesi ve çalışma boyunca mutlaka LEL ölçümü yapılmaktadır. Bu alanlar için çalışan, hava destekli solunum cihazı dahil girişten önce full KKE'ları kullanmaktadır." },
+              { "id": "m07", "label": "Sınırlandırılmış alan dışında, operasyon süresince ayrıca bir gözcü hazır bekletilmektedir.", "inputLabel": "Gözcünün adı soyadı" },
+              { "id": "m08", "label": "Bütün enerji kaynakları sınırlandırılmış alandan kesilerek ayrılmıştır. Standarda uygun LOTO uygulanmaktadır.", "detail": "Enerji izolasyonu." },
+              { "id": "m09", "label": "Kapalı alan sıcaklığının 13–35 °C arasında olduğundan emin olunuz." },
+              { "id": "m10", "label": "Çalışma alanı fiziksel bariyerle çevrelenmekte, uyarı levhaları konulmaktadır." },
+              { "id": "m11", "label": "Sınırlandırılmış alanda kullanılacak elektriksel el aletleri topraklanmıştır." },
+              { "id": "m12", "label": "Aydınlatma yeterlidir, alan içerisinde 24 V aydınlatma kullanılmaktadır." },
+              { "id": "m13", "label": "Giriş kapağı açılınca düşme riskini engellemek için, mümkünse giriş bir parmaklık, korkuluk, geçici bir kapak vb. bir bariyer ile koruma altına alınmaktadır." },
+              { "id": "m14", "label": "Acil durumlarda çalışanı içeriden çıkarmak için alanın özelliğine bağlı olarak, girişe monte edilmiş makara sistemli tripod, vinç vb. temin edilmiştir." }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "olcumler",
+        "title": "Ölçümler",
+        "description": "Ölçümler giriş öncesinde sahada yapılır; değerler başlangıç onayında girilir.",
+        "fields": [
+          { "id": "oksijen", "type": "number", "label": "Ölçülen oksijen (%)", "min": 19.5, "max": 23.5, "help": "Güvenli aralık %19,5–23,5." },
+          { "id": "lel", "type": "number", "label": "LEL (%)", "min": 0, "max": 100 },
+          { "id": "sicaklik", "type": "number", "label": "Alan sıcaklığı (°C)", "min": 13, "max": 35, "help": "13–35 °C arasında olmalıdır." }
+        ]
+      },
+      {
+        "id": "beyanlar",
+        "title": "Beyan ve onaylar",
+        "fields": [
+          { "id": "ekipImza", "type": "signature", "label": "İşi yapacak ekip lideri ve çalışanlar", "signerRole": "Worker", "stage": "team", "statement": "Mevcut risk ve alınan önlemler tarafıma aktarıldı. Maruz kalabileceğim risklerin bilincindeyim. İş izninde belirtilen kurallara uyacağımı, kuralları ihlal etmeyeceğimi beyan ederim." },
+          { "id": "baslangicAlan", "type": "signature", "label": "Alan sorumlusu", "signerRole": "AreaOwner", "stage": "start", "statement": "Operasyona ilişkin risklere karşı önlemler alınmıştır. Çalışanlar bilgilendirilmiştir. Çalışma alanı ve çalışmaya başlama koşullarının güvenli olduğunu beyan ederim." },
+          { "id": "baslangicTeknik", "type": "signature", "label": "İlgili teknik sorumlu", "signerRole": "PermitAuthority", "stage": "start" },
+          { "id": "baslangicIsg", "type": "signature", "label": "İş güvenliği uzmanı", "signerRole": "HseSpecialist", "stage": "start" },
+          { "id": "tupCp", "type": "signature", "label": "Temiz hava beslemeli tüp kullanılacaksa CP onayı", "stage": "start" },
+          { "id": "tupMuhendislik", "type": "signature", "label": "Temiz hava beslemeli tüp kullanılacaksa mühendislik müdürü onayı", "stage": "start" },
+          { "id": "tupDirektor", "type": "signature", "label": "Temiz hava beslemeli tüp kullanılacaksa fabrika direktörü onayı", "stage": "start" },
+          { "id": "kapanisTeknik", "type": "signature", "label": "İlgili teknik sorumlu (kapanış)", "signerRole": "PermitAuthority", "stage": "close", "statement": "Tüm tedbirler kaldırılmış, çalışma alanı tekrar kontrol edilmiştir. Çalışma alanı ve koşullarının güvenli olduğunu beyan ederim." },
+          { "id": "kapanisIsg", "type": "signature", "label": "İş güvenliği uzmanı (kapanış)", "signerRole": "HseSpecialist", "stage": "close" }
+        ]
+      }
+    ]
+  }
+}

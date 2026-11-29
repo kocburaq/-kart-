@@ -1,0 +1,139 @@
+namespace Isg.Api.Domain;
+
+public enum TemplateKind
+{
+    /// <summary>Ana iş izin formu: her kartta bir tane, zorunlu.</summary>
+    Main,
+
+    /// <summary>Ek izin formu: ana formdaki seçimlere göre karta bağlanır.</summary>
+    Supplement,
+}
+
+public enum TemplateVersionStatus
+{
+    /// <summary>Düzenlenebilir taslak; kartlarda kullanılmaz.</summary>
+    Draft,
+
+    /// <summary>Yayında; yeni kartlar bu sürümü kullanır. Değiştirilemez.</summary>
+    Published,
+
+    /// <summary>Yerini yeni sürüme bıraktı; onu kullanan eski kartlar okunabilir kalır.</summary>
+    Retired,
+}
+
+public class FormTemplate
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>Kalıcı kod (örn. "sicak-islem"); ana formdaki bağlantılar bu kodla yapılır.</summary>
+    public required string Code { get; set; }
+    public required string Name { get; set; }
+
+    /// <summary>Kart ağacında ve seri numarasında kullanılan kısa ad (örn. "SI").</summary>
+    public required string ShortCode { get; set; }
+    public TemplateKind Kind { get; set; }
+
+    /// <summary>Şablonun kaynağına dair not (örn. hangi kâğıt formdan, nelerin doğrulanması gerektiği).</summary>
+    public string? SourceNote { get; set; }
+    public int SortOrder { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+
+    public List<FormTemplateVersion> Versions { get; set; } = [];
+}
+
+public class FormTemplateVersion
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid TemplateId { get; set; }
+    public FormTemplate Template { get; set; } = null!;
+    public int Version { get; set; }
+    public TemplateVersionStatus Status { get; set; }
+
+    /// <summary>Form şeması (jsonb). Yayınlandıktan sonra değiştirilemez.</summary>
+    public required string Schema { get; set; }
+    public string? ChangeNote { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+    public Guid? CreatedById { get; set; }
+    public DateTimeOffset? PublishedAt { get; set; }
+    public Guid? PublishedById { get; set; }
+}
+
+public enum PermitStatus
+{
+    /// <summary>Firma (veya firma adına admin) hazırlıyor.</summary>
+    Draft,
+
+    /// <summary>Tam önizleme onaylanıp mühendis kontrolüne gönderildi. İçerik artık değiştirilemez.</summary>
+    Submitted,
+
+    /// <summary>Gönderilmeden iptal edilen taslak.</summary>
+    Cancelled,
+}
+
+/// <summary>İş kartı: bir ana form, ona bağlı ek formlar ve çalışacak ekip.</summary>
+public class Permit
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+
+    /// <summary>Okunabilir seri numarası (örn. 2026-000123).</summary>
+    public required string SerialNo { get; set; }
+
+    public Guid CompanyId { get; set; }
+    public Company Company { get; set; } = null!;
+
+    public PermitStatus Status { get; set; } = PermitStatus.Draft;
+
+    /// <summary>Kartı listede tanıtan kısa başlık.</summary>
+    public required string Title { get; set; }
+
+    /// <summary>İzin günlüktür: tek gün, başlangıç ve bitiş saati.</summary>
+    public DateOnly WorkDate { get; set; }
+    public TimeOnly StartTime { get; set; }
+    public TimeOnly EndTime { get; set; }
+
+    /// <summary>
+    /// Belge sürümü. Her değişiklikte artar; gönderim yalnızca önizlenen sürüm için kabul edilir.
+    /// Aynı zamanda eşzamanlı düzenlemelere karşı iyimser kilit olarak kullanılır.
+    /// </summary>
+    public int Revision { get; set; } = 1;
+
+    public DateTimeOffset CreatedAt { get; set; }
+    public Guid CreatedById { get; set; }
+    public DateTimeOffset UpdatedAt { get; set; }
+    public Guid UpdatedById { get; set; }
+
+    public DateTimeOffset? SubmittedAt { get; set; }
+    public Guid? SubmittedById { get; set; }
+    public int? SubmittedRevision { get; set; }
+
+    public List<PermitForm> Forms { get; set; } = [];
+    public List<PermitMember> Members { get; set; } = [];
+}
+
+public class PermitForm
+{
+    public Guid Id { get; set; } = Guid.NewGuid();
+    public Guid PermitId { get; set; }
+
+    public Guid TemplateVersionId { get; set; }
+    public FormTemplateVersion TemplateVersion { get; set; } = null!;
+
+    public TemplateKind Kind { get; set; }
+
+    /// <summary>Ek formun hangi seçim nedeniyle bağlandığı (örn. "Sınırlandırılmış Alan").</summary>
+    public string? Source { get; set; }
+    public int SortOrder { get; set; }
+
+    /// <summary>Doldurulan veri (jsonb), şemaya göre süzülmüş.</summary>
+    public string Data { get; set; } = "{}";
+}
+
+/// <summary>Kartta çalışacak firma personeli.</summary>
+public class PermitMember
+{
+    public Guid PermitId { get; set; }
+    public Guid UserId { get; set; }
+    public User User { get; set; } = null!;
+    public bool IsLeader { get; set; }
+}

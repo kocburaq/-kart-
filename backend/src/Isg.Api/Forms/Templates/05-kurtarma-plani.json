@@ -1,0 +1,80 @@
+{
+  "code": "kurtarma-plani",
+  "name": "Kurtarma Planı",
+  "shortCode": "KP",
+  "kind": "Supplement",
+  "sourceNote": "Kâğıt formun fotoğrafından aktarıldı. 'Tahmini kurtarma süresi' alanı kâğıtta yoktur; 15 dakika üstünde direktör onayı kuralını izlemek için eklendi. Kurtarma planı şeması ileride fotoğraf/çizim olarak eklenecek; şimdilik açıklama metni.",
+  "schema": {
+    "title": "KURTARMA PLANI",
+    "intro": "Kapalı alan çalışmalarında kurtarma planı zorunludur.",
+    "sections": [
+      {
+        "id": "genel",
+        "title": "1. Genel",
+        "fields": [
+          { "id": "yer", "type": "text", "label": "İşin yapılacağı yer", "required": true, "maxLength": 300 },
+          { "id": "kapaliAlanAdi", "type": "text", "label": "Kapalı alanın adı", "required": true, "maxLength": 300 },
+          { "id": "yapilacakIs", "type": "textarea", "label": "Yapılacak iş", "required": true, "maxLength": 1000 }
+        ]
+      },
+      {
+        "id": "ekipman",
+        "title": "2. Kullanılacak kurtarma ekipmanları ve kurallar",
+        "fields": [
+          {
+            "id": "ekipmanlar",
+            "type": "choice",
+            "label": "Kurtarma ekipmanları",
+            "multiple": true,
+            "required": true,
+            "columnCount": 3,
+            "options": [
+              { "value": "tripod", "label": "Tripod" },
+              { "value": "kollu-kurtarma", "label": "Kollu kurtarma" },
+              { "value": "sapan", "label": "Sapan" },
+              { "value": "emniyet-kemeri", "label": "Emniyet kemeri" },
+              { "value": "kurtarma-sedyesi", "label": "Kurtarma sedyesi" }
+            ]
+          },
+          {
+            "id": "kurallar",
+            "type": "choice",
+            "label": "Kurallar",
+            "multiple": true,
+            "options": [
+              { "value": "kemer-bagli", "label": "Emniyet kemeri kollu kurtarmaya çalışma boyunca bağlı kalacak" },
+              { "value": "sapanla-asili", "label": "Kollu kurtarma uygun bir destek noktasına sapanla asılacak" }
+            ]
+          },
+          { "id": "kurtarmaSuresi", "type": "number", "label": "Tahmini kurtarma süresi (dakika)", "required": true, "min": 0, "max": 600, "help": "Kurtarma 15 dakikadan fazla sürecekse fabrika direktörü onayı gerekir." }
+        ]
+      },
+      {
+        "id": "sema",
+        "title": "Kurtarma planı şeması",
+        "fields": [
+          { "id": "girisCikis", "type": "text", "label": "Giriş-çıkış için kullanılacak giriş", "required": true, "maxLength": 300, "help": "Giriş çıkış için hangi girişin kullanılacağı belirtilmelidir." },
+          { "id": "semaAciklama", "type": "textarea", "label": "Kurtarma planı / şema açıklaması", "required": true, "maxLength": 3000, "placeholder": "Kurtarma adımlarını, ekipmanın konumunu ve sorumluları tarif edin." }
+        ]
+      },
+      {
+        "id": "onaylar",
+        "title": "3. Onaylar",
+        "fields": [
+          { "id": "onayAlan", "type": "signature", "label": "Alan sorumlusu", "signerRole": "AreaOwner", "stage": "start" },
+          { "id": "onayYetkili", "type": "signature", "label": "İşi yapacak yetkili", "signerRole": "PermitAuthority", "stage": "start" },
+          { "id": "onayKapaliAlan", "type": "signature", "label": "Kapalı alan yetkilisi", "stage": "start" },
+          { "id": "onayDirektor", "type": "signature", "label": "Fabrika direktörü (kurtarma 15 dk'dan uzun sürecekse)", "stage": "start" }
+        ]
+      },
+      {
+        "id": "nezaretci",
+        "title": "4. Çalışacak kişiler ve nezaretçi onayları",
+        "fields": [
+          { "id": "nezaretciImza", "type": "signature", "label": "Nezaretçi", "stage": "start", "statement": "Nezaretçi olmak ile ilgili eğitim aldım. Alanın girişinden ayrılmayacağım, kurtarma gerektiren durumlarda acil durum iletişimini kuracağım ve belirtilen yöntem ile kurtarmayı gerçekleştireceğim." },
+          { "id": "calisanImza", "type": "signature", "label": "Çalışacak kişiler (giriş / çıkış saatleri ile)", "signerRole": "Worker", "stage": "team", "statement": "Kapalı alanlar ile ilgili çalışma risklerini biliyorum. Kurtarma anında gerekecek ekipmanlar ve kuralları anladım. Tüm çalışmamı bunlara uygun bir şekilde gerçekleştireceğim." }
+        ]
+      }
+    ]
+  }
+}

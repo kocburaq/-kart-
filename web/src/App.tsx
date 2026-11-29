@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { BrowserRouter, Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { Layout } from '@/components/Layout'
-import { Alert, Spinner } from '@/components/ui'
+import { Alert, Button, Spinner } from '@/components/ui'
 import { useAuth } from '@/lib/auth'
 import type { Role } from '@/lib/types'
 import { AuditPage } from '@/pages/AuditPage'
@@ -9,6 +9,10 @@ import { ForcedPasswordChangePage, LoginPage, RegisterPage } from '@/pages/AuthP
 import { CompaniesPage } from '@/pages/CompaniesPage'
 import { DashboardPage, MyCompanyPage, ProfilePage } from '@/pages/HomePages'
 import { UsersPage } from '@/pages/UsersPage'
+import { PermitPreviewPage } from '@/pages/permits/PermitDocument'
+import { PermitPage } from '@/pages/permits/PermitEditorPage'
+import { PermitsPage } from '@/pages/permits/PermitsPage'
+import { TemplateVersionPage, TemplatesPage } from '@/pages/templates/TemplatesPages'
 
 const FACTORY: Role[] = ['Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager']
 
@@ -39,8 +43,18 @@ function NotFound() {
 }
 
 export default function App() {
-  const { loading } = useAuth()
+  const { loading, unreachable, retry } = useAuth()
   if (loading) return <Spinner />
+  if (unreachable)
+    return (
+      <div className="mx-auto max-w-md px-4 py-20 text-center">
+        <p className="text-lg font-semibold">Sunucuya ulaşılamıyor</p>
+        <p className="mt-1 text-sm text-muted">Sistem yeniden başlatılıyor olabilir. Oturumunuz kapanmadı.</p>
+        <Button className="mt-4" onClick={retry}>
+          Tekrar dene
+        </Button>
+      </div>
+    )
 
   return (
     <BrowserRouter>
@@ -57,6 +71,25 @@ export default function App() {
         >
           <Route index element={<DashboardPage />} />
           <Route path="profil" element={<ProfilePage />} />
+          <Route path="izinler" element={<PermitsPage />} />
+          <Route path="izinler/:id" element={<PermitPage />} />
+          <Route path="izinler/:id/onizleme" element={<PermitPreviewPage />} />
+          <Route
+            path="sablonlar"
+            element={
+              <RequireRole roles={FACTORY}>
+                <TemplatesPage />
+              </RequireRole>
+            }
+          />
+          <Route
+            path="sablonlar/surum/:id"
+            element={
+              <RequireRole roles={FACTORY}>
+                <TemplateVersionPage />
+              </RequireRole>
+            }
+          />
           <Route
             path="firmam"
             element={

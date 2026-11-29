@@ -121,6 +121,129 @@ export interface TemporaryPassword {
   temporaryPassword: string
 }
 
+// ---- Şablonlar ve iş kartları
+
+export type TemplateKind = 'Main' | 'Supplement'
+export type TemplateVersionStatus = 'Draft' | 'Published' | 'Retired'
+export type PermitStatus = 'Draft' | 'Submitted' | 'Cancelled'
+
+export const PERMIT_STATUS_LABELS: Record<PermitStatus, string> = {
+  Draft: 'Taslak',
+  Submitted: 'Mühendis kontrolünde',
+  Cancelled: 'İptal edildi',
+}
+
+export const VERSION_STATUS_LABELS: Record<TemplateVersionStatus, string> = {
+  Draft: 'Taslak',
+  Published: 'Yayında',
+  Retired: 'Eski sürüm',
+}
+
+export interface TemplateVersionRef {
+  id: string
+  version: number
+  status: TemplateVersionStatus
+  createdAt: string
+  publishedAt: string | null
+  changeNote: string | null
+}
+
+export interface TemplateSummary {
+  id: string
+  code: string
+  name: string
+  shortCode: string
+  kind: TemplateKind
+  sourceNote: string | null
+  published: TemplateVersionRef | null
+  draft: TemplateVersionRef | null
+  versionCount: number
+  attachedBy: string[]
+  outline: { sectionId: string; title: string; fieldCount: number }[]
+}
+
+export interface TemplateVersion {
+  id: string
+  templateId: string
+  code: string
+  name: string
+  shortCode: string
+  kind: TemplateKind
+  version: number
+  status: TemplateVersionStatus
+  schema: import('./forms').FormSchema
+  changeNote: string | null
+  createdAt: string
+  publishedAt: string | null
+}
+
+export interface PermitMember {
+  userId: string
+  fullName: string
+  email: string
+  isLeader: boolean
+  eligible: boolean
+}
+
+export interface PermitForm {
+  id: string
+  kind: TemplateKind
+  source: string | null
+  templateId: string
+  templateCode: string
+  templateName: string
+  shortCode: string
+  versionId: string
+  version: number
+  versionStatus: TemplateVersionStatus
+  schema: import('./forms').FormSchema
+  data: import('./forms').FormData
+}
+
+export interface PermitDetail {
+  id: string
+  serialNo: string
+  title: string
+  status: PermitStatus
+  company: CompanyRef
+  workDate: string
+  startTime: string
+  endTime: string
+  revision: number
+  createdAt: string
+  createdByName: string | null
+  updatedAt: string
+  submittedAt: string | null
+  submittedByName: string | null
+  submittedRevision: number | null
+  canEdit: boolean
+  members: PermitMember[]
+  forms: PermitForm[]
+  issues: import('./forms').Issue[]
+  warnings: string[]
+  templateNames: Record<string, string>
+}
+
+export interface PermitListItem {
+  id: string
+  serialNo: string
+  title: string
+  status: PermitStatus
+  company: CompanyRef
+  workDate: string
+  startTime: string
+  endTime: string
+  forms: string[]
+  memberCount: number
+  updatedAt: string
+}
+
+export interface Candidate {
+  id: string
+  fullName: string
+  email: string
+}
+
 export function isCompanyRole(r: Role) {
   return COMPANY_ROLES.includes(r)
 }

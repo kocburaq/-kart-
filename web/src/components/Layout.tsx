@@ -1,4 +1,4 @@
-import { Building2, ClipboardList, LayoutDashboard, LogOut, Menu, ScrollText, ShieldCheck, UserCog, Users, X } from 'lucide-react'
+import { Building2, ClipboardList, FileStack, LayoutDashboard, LogOut, Map, Menu, ScrollText, ShieldCheck, UserCog, Users, X } from 'lucide-react'
 import { useState, type ComponentType } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '@/lib/auth'
@@ -15,7 +15,10 @@ interface NavItem {
 
 const NAV: { section?: string; items: NavItem[] }[] = [
   {
-    items: [{ to: '/', label: 'Ana sayfa', icon: LayoutDashboard }],
+    items: [
+      { to: '/', label: 'Ana sayfa', icon: LayoutDashboard },
+      { to: '/izinler', label: 'İş izinleri', icon: ClipboardList },
+    ],
   },
   {
     section: 'Firma',
@@ -29,6 +32,12 @@ const NAV: { section?: string; items: NavItem[] }[] = [
         to: '/firmalar',
         label: 'Firmalar',
         icon: Building2,
+        roles: ['Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager'],
+      },
+      {
+        to: '/sablonlar',
+        label: 'Form şablonları',
+        icon: FileStack,
         roles: ['Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager'],
       },
       { to: '/yonetim/islem-kaydi', label: 'İşlem kaydı', icon: ScrollText, roles: ['Admin'] },
@@ -86,8 +95,8 @@ export function Layout() {
         ))}
 
         <div className="mx-3 rounded-lg border border-dashed border-brand-fg/20 px-3 py-3 text-xs text-brand-fg/60">
-          <ClipboardList className="mb-1.5 size-4" aria-hidden />
-          İş izni kartları, onay akışı ve saha haritası sonraki fazlarda eklenecek.
+          <Map className="mb-1.5 size-4" aria-hidden />
+          Onay akışı, saha haritası ve denetim sonraki fazlarda eklenecek.
         </div>
       </div>
 
@@ -121,14 +130,14 @@ export function Layout() {
   )
 
   return (
-    <div className="min-h-screen lg:pl-64">
+    <div className="min-h-screen lg:pl-64 print:pl-0">
       {/* Masaüstü yan menü */}
-      <aside className="fixed inset-y-0 left-0 hidden w-64 bg-[#3b2a20] text-[#fbf7f0] [--color-brand-fg:#fbf7f0] [--color-brand:#3b2a20] lg:block">
+      <aside className="fixed inset-y-0 left-0 hidden w-64 print:hidden bg-[#3b2a20] text-[#fbf7f0] [--color-brand-fg:#fbf7f0] [--color-brand:#3b2a20] lg:block">
         {sidebar}
       </aside>
 
       {/* Mobil üst çubuk */}
-      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-surface/90 px-4 py-3 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-20 flex items-center justify-between border-b border-border bg-surface/90 px-4 py-3 backdrop-blur lg:hidden print:hidden">
         <button type="button" onClick={() => setOpen(true)} className="rounded-md p-1.5 hover:bg-surface-2" aria-label="Menüyü aç">
           <Menu className="size-5" />
         </button>

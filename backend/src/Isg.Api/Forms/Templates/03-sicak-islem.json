@@ -1,0 +1,92 @@
+{
+  "code": "sicak-islem",
+  "name": "Sıcak İşlem İş İzni Formu",
+  "shortCode": "SI",
+  "kind": "Supplement",
+  "sourceNote": "TUR-COR-SF-702 Rev.01 kâğıt formunun fotoğrafından aktarıldı. Orijinal baskıyla karşılaştırılmalıdır.",
+  "schema": {
+    "title": "SICAK İŞLEM İŞ İZNİ FORMU",
+    "documentNo": "TUR-COR-SF-702",
+    "intro": "Bu iş izni, işlem sırasında kıvılcım, ısı ya da alev ortaya çıkaran her türlü iş için geçerlidir. Sıcak işlem: kesme, taşlama, lehimleme, alev makinası, kaynak işleri vb. kapsar. Yangın, gaz kaçağı gibi durumlarda acil durum telefonu ile kapı güvenliğe bulunduğun yeri ve olayı tam tarif et.",
+    "sections": [
+      {
+        "id": "genel",
+        "title": "Genel bilgiler",
+        "fields": [
+          { "id": "isKisaTanimi", "type": "textarea", "label": "İşin kısa tanımı", "required": true, "maxLength": 1000 },
+          { "id": "calismaYeri", "type": "text", "label": "Çalışma yeri", "required": true, "maxLength": 300 },
+          { "id": "acilTelefon", "type": "text", "label": "Acil durum telefon numarası", "maxLength": 30 }
+        ]
+      },
+      {
+        "id": "adimlar",
+        "title": "Doğrulanacak adımlar",
+        "fields": [
+          {
+            "id": "kontrol",
+            "type": "checklist",
+            "label": "Aşağıda belirtilen adımları doğrulayın",
+            "required": true,
+            "answers": [
+              { "value": "uygun", "label": "Uygun", "tone": "ok" },
+              { "value": "uygun-degil", "label": "Uygun değil", "tone": "danger" },
+              { "value": "gereksiz", "label": "Gereksiz", "tone": "neutral" }
+            ],
+            "blockingAnswers": ["uygun-degil"],
+            "items": [
+              { "id": "m01", "label": "İşe başlamadan önce iş izin formunun kendisi açıkça görülebilecek şekilde iş alanına asılmaktadır." },
+              { "id": "m02", "label": "Sıcak iş yapacaklara aşağıdaki konuları da içeren güvenlik eğitimi verilmiştir. Ekip çalışmaya yetkindir.", "optionsRequired": true, "options": [
+                { "value": "spesifik-riskler", "label": "İşe ilişkin spesifik riskler ve alınması gereken önlemler" },
+                { "value": "acil-durum", "label": "Acil durumlar hakkında genel bilgiler ve yangın halinde yapılması gerekenler" }
+              ] },
+              { "id": "m03", "label": "Kaynak yapılacaksa işi yapacak kişilerin kaynakçı belgeleri incelenmiş, uygun bulunmuştur." },
+              { "id": "m04", "label": "Çalışana uygun kişisel koruyucular temin edilmiş, uygunluğu kontrol edilmiştir. Temin edilenleri işaretleyin.", "optionsRequired": true, "options": [
+                { "value": "yuz-siperi", "label": "Yüz siperi" },
+                { "value": "kaynakci-onlugu", "label": "Kaynakçı önlüğü / kolluk" },
+                { "value": "is-ayakkabisi", "label": "İş ayakkabısı" },
+                { "value": "kaynakci-eldiveni", "label": "Kaynakçı eldiveni" },
+                { "value": "koruyucu-gozluk", "label": "Koruyucu gözlük" },
+                { "value": "goggle", "label": "Goggle tipi koruyucu gözlük" }
+              ] },
+              { "id": "m05", "label": "Çalışma alanının fiziksel güvenliği alınmış, yetkisiz birinin alana erişimi engellenmiştir." },
+              { "id": "m06", "label": "Tüm yanabilen ve tutuşabilen maddeler en az 10 m uzaklaştırılmıştır. Parlayıcı / patlayıcı her türlü malzeme ve yağ atıkları temizlenmiştir." },
+              { "id": "m07", "label": "Uzaklaştırılamayanlar yanmaz malzeme ile korunmuştur.", "options": [
+                { "value": "doseme-islatildi", "label": "Döşeme tutuşabilir ise ıslatılmıştır" },
+                { "value": "doseme-kaplandi", "label": "Döşeme yanmaz malzeme ile kaplanmıştır" }
+              ] },
+              { "id": "m08", "label": "Çalışma sahasından yanıcı, parlayıcı akışkan boru hattı geçiyor ise kaçak, sızıntı olup olmadığı gözle kontrol edilir. Çalışma alanı ile arasına uygun izolasyon malzemesi konularak yalıtım sağlanır." },
+              { "id": "m09", "label": "Üzerinde kaynak yapılacak yanıcı / parlayıcı akışkan, buhar, sıcak su vb. boru hatlarının ilgili bölümleri temizlenmiş, sızdırmazlık sağlanmış ve mekanik & kimyasal LOTO uygulanmıştır." },
+              { "id": "m10", "label": "Çalışma alanında aşağıdaki yangınla mücadele tertibatı mevcuttur. Yeterlilikleri ve periyodik bakım/kontrol kayıtları kontrol edilmiştir.", "optionsRequired": true, "options": [
+                { "value": "sprinkler", "label": "Sprinkler sistem" },
+                { "value": "algilama", "label": "Yangın algılama sistemi & dedektörler" },
+                { "value": "hortum", "label": "Yangın hortumu" },
+                { "value": "sondurucu", "label": "Yangın söndürücüler" },
+                { "value": "hidrant", "label": "Yakın noktada hidrant" }
+              ] },
+              { "id": "m11", "label": "Çalışma alanının zemin ve duvar açıklıkları yanmaz silikon vb. malzeme ile kapatılmıştır. Çalışma tavan / tesisat katında ise mevcut açıklıklar kapatılmıştır." },
+              { "id": "m12", "label": "İş bitiminden sonra çalışma alanını periyodik kontrol edecek bir yangın gözcüsü görevlendirilmiştir." },
+              { "id": "m13", "label": "Yangın gözcüsü atanamamışsa iş bitimi çalışma alanının periyodik kontrollerini İSG uzmanı yapmaktadır." },
+              { "id": "m14", "label": "Çalışma başlangıcında hava şartları uygundur.", "detail": "Çalışılan alanın ortam sıcaklığı göz önünde bulundurulur. Çalışma süresince hava şartları değişir, yağışlı ve rüzgârlı olursa sıcak işlem işleri durdurulur." }
+            ]
+          },
+          { "id": "ilaveOnlem", "type": "textarea", "label": "İlave önlem varsa belirtiniz", "maxLength": 1500 }
+        ]
+      },
+      {
+        "id": "beyanlar",
+        "title": "Beyan ve onaylar",
+        "fields": [
+          { "id": "ekipImza", "type": "signature", "label": "İşi yapacak ekip lideri ve çalışanlar", "signerRole": "Worker", "stage": "team", "statement": "Mevcut riskler ve alınan önlemler tarafıma aktarıldı. Maruz kalabileceğim risklerin bilincindeyim. İş izninde belirtilen kurallara uyacağımı, güvenlik şartlarını ihlal etmeyeceğimi beyan ederim." },
+          { "id": "baslangicAlan", "type": "signature", "label": "Alan sorumlusu", "signerRole": "AreaOwner", "stage": "start", "statement": "Yangın güvenliğini sağlamak için çalışma alanı ve operasyona ilişkin risklere karşı alınan güvenlik önlemleri kontrol edilmiş, çalışanlar konu hakkında bilgilendirilmiştir. Çalışma alanı ve sürecinin güvenli olduğunu beyan ederim." },
+          { "id": "baslangicTeknik", "type": "signature", "label": "İlgili teknik sorumlu", "signerRole": "PermitAuthority", "stage": "start" },
+          { "id": "baslangicIsg", "type": "signature", "label": "İSG uzmanı", "signerRole": "HseSpecialist", "stage": "start" },
+          { "id": "kapanisAlan", "type": "signature", "label": "Alan sorumlusu (kapanış)", "signerRole": "AreaOwner", "stage": "close", "statement": "İş güvenli olarak tamamlanmıştır. Tüm tedbirler kaldırılmış, çalışma alanı tekrar kontrol edilmiştir. Çalışma alanı ve koşullarının güvenli olduğunu beyan ederim." },
+          { "id": "kapanisTeknik", "type": "signature", "label": "İlgili teknik sorumlu (kapanış)", "signerRole": "PermitAuthority", "stage": "close" },
+          { "id": "kapanisIsg", "type": "signature", "label": "İSG uzmanı veya iş izni veren yetkili (kapanış)", "signerRole": "HseSpecialist", "stage": "close" },
+          { "id": "kontrol60", "type": "signature", "label": "İSG uzmanı / yangın gözcüsü — 60 dk kontrolü", "stage": "post60", "statement": "Çalışma alanı iş bitiminden 60 dk sonra kontrol edilmiştir. Alan güvenli bulunmuştur. Herhangi bir yangın riski mevcut değildir." },
+          { "id": "kontrol180", "type": "signature", "label": "İSG uzmanı / yangın gözcüsü — 3 saat sonra son kontrol", "stage": "post180", "statement": "Çalışma alanının son kontrolü iş bitiminden 3 saat sonra yapılmıştır. Alan güvenli bulunmuştur. Herhangi bir yangın riski mevcut değildir." }
+        ]
+      }
+    ]
+  }
+}
