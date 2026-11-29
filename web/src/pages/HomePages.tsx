@@ -1,11 +1,23 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowRight, Building2, ClipboardCheck, Map, ShieldAlert, UserCheck, Users } from 'lucide-react'
+import { ArrowRight, BellRing, Building2, ClipboardCheck, Map, ShieldAlert, UserCheck, Users } from 'lucide-react'
 import type { ComponentType, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { Alert, Badge, Card, Field, Input, PageHeader, Button, Spinner, Table, Td, Th, EmptyState } from '@/components/ui'
 import { api, errorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
-import { ROLE_LABELS, STATUS_LABELS, type Company, type Me, type PermitListItem, type Staff, type UserListItem } from '@/lib/types'
+import { fmtDate } from '@/lib/format'
+import {
+  PERMIT_STATUS_LABELS,
+  ROLE_LABELS,
+  STATUS_LABELS,
+  permitStatusTone,
+  type Company,
+  type InboxItem,
+  type Me,
+  type PermitListItem,
+  type Staff,
+  type UserListItem,
+} from '@/lib/types'
 import { ChangePasswordForm } from './AuthPages'
 import { useState, type FormEvent } from 'react'
 import { statusTone } from './adminShared'
@@ -27,15 +39,56 @@ function StatCard({ label, value, to, icon: Icon }: { label: string; value: Reac
 }
 
 const UPCOMING = [
-  { icon: UserCheck, title: 'Onay akışı', text: 'Mühendis kontrolü, çalışan imzaları, alan sorumlusu, vardiya mühendisi, işi yapacak yetkili; süre uyarıları ve kapanış.' },
-  { icon: Map, title: 'Saha haritası ve QR', text: 'Hat ve bölge bazlı izin takibi, çakışma uyarısı.' },
-  { icon: ShieldAlert, title: 'Denetim ve acil durum', text: 'Uygunsuzluk kaydı, durdurma ve alarm kilidi.' },
+  { icon: Map, title: 'Saha haritası ve QR', text: 'Hat ve bölge bazlı izin takibi, çakışma uyarısı, QR ile kart açma.' },
+  { icon: ShieldAlert, title: 'Denetim ve uygunsuzluk', text: 'İSG denetimi, uygunsuzluk kaydı, firma performansı ve grafikler.' },
 ]
+
+/** Kullanıcının şu an işlem yapması gereken kartlar: onay bekleyenlere hatırlatma. */
+function InboxCard() {
+  const inbox = useQuery({ queryKey: ['inbox'], queryFn: () => api.get<InboxItem[]>('/api/inbox'), refetchInterval: 30_000 })
+  return (
+    <Card className="mb-6">
+      <div className="flex items-center justify-between border-b border-border px-5 py-3">
+        <h2 className="flex items-center gap-2 font-semibold">
+          <BellRing className="size-4 text-accent" /> Sizden beklenenler
+        </h2>
+        {inbox.data && inbox.data.length > 0 && <Badge tone="accent">{inbox.data.length}</Badge>}
+      </div>
+      {inbox.isPending ? (
+        <Spinner />
+      ) : inbox.error ? (
+        <div className="p-4">
+          <Alert>{errorMessage(inbox.error)}</Alert>
+        </div>
+      ) : inbox.data.length === 0 ? (
+        <p className="px-5 py-6 text-sm text-muted">Şu an sizden beklenen bir işlem yok.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {inbox.data.map((i) => (
+            <li key={i.permit.id}>
+              <Link to={`/izinler/${i.permit.id}`} className="flex flex-wrap items-center gap-3 px-5 py-3 hover:bg-surface-2/60">
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">{i.permit.title}</p>
+                  <p className="text-sm text-muted">
+                    <span className="font-mono text-xs">{i.permit.serialNo}</span> · {i.permit.company.name} · {fmtDate(i.permit.workDate)} {i.permit.startTime}–{i.permit.endTime}
+                  </p>
+                  <p className="mt-0.5 text-sm text-accent">{i.summary}</p>
+                </div>
+                <Badge tone={permitStatusTone(i.permit.status)}>{PERMIT_STATUS_LABELS[i.permit.status]}</Badge>
+                <ArrowRight className="size-4 text-muted" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  )
+}
 
 export function DashboardPage() {
   const { me, hasRole } = useAuth()
   const isAdmin = hasRole('Admin')
-  const isFactory = hasRole('Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager')
+  const isFactory = hasRole('Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager', 'SeniorApprover')
 
   const pending = useQuery({
     queryKey: ['admin-users', 'Pending'],
@@ -60,6 +113,8 @@ export function DashboardPage() {
           </>
         }
       />
+
+      <InboxCard />
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <StatCard label="İş izinleri" value={permits.data?.length ?? '…'} to="/izinler" icon={ClipboardCheck} />

@@ -16,7 +16,7 @@ public class PermitService(IsgDbContext db, TimeProvider clock, IConfiguration c
     public const int MaxDaysAhead = 90;
     public const string MainTemplateCode = "ana-is-izni";
 
-    private TimeZoneInfo FactoryZone { get; } = ResolveZone(config["Factory:TimeZone"] ?? "Europe/Istanbul");
+    public TimeZoneInfo FactoryZone { get; } = ResolveZone(config["Factory:TimeZone"] ?? "Europe/Istanbul");
 
     private static TimeZoneInfo ResolveZone(string id)
     {
@@ -36,6 +36,8 @@ public class PermitService(IsgDbContext db, TimeProvider clock, IConfiguration c
             .Include(p => p.Company)
             .Include(p => p.Members).ThenInclude(m => m.User).ThenInclude(u => u.Roles)
             .Include(p => p.Forms).ThenInclude(f => f.TemplateVersion).ThenInclude(v => v.Template)
+            .Include(p => p.Approvals).ThenInclude(a => a.User)
+            .Include(p => p.Events)
             .AsSplitQuery()
             .FirstOrDefaultAsync(p => p.Id == id);
 

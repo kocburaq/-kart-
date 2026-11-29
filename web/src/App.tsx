@@ -14,7 +14,7 @@ import { PermitPage } from '@/pages/permits/PermitEditorPage'
 import { PermitsPage } from '@/pages/permits/PermitsPage'
 import { TemplateVersionPage, TemplatesPage } from '@/pages/templates/TemplatesPages'
 
-const FACTORY: Role[] = ['Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager']
+const FACTORY: Role[] = ['Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager', 'SeniorApprover']
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { me, loading } = useAuth()

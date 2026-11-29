@@ -121,6 +121,51 @@ namespace Isg.Api.Data.Migrations
                     b.ToTable("companies", (string)null);
                 });
 
+            modelBuilder.Entity("Isg.Api.Domain.EmergencyAlarm", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("EndNote")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("end_note");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("ended_at");
+
+                    b.Property<Guid?>("EndedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("ended_by_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reason");
+
+                    b.Property<DateTimeOffset>("StartedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at");
+
+                    b.Property<Guid>("StartedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("started_by_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_emergency_alarms");
+
+                    b.HasIndex("EndedAt")
+                        .IsUnique()
+                        .HasDatabaseName("ix_emergency_alarms_ended_at")
+                        .HasFilter("ended_at IS NULL");
+
+                    b.ToTable("emergency_alarms", (string)null);
+                });
+
             modelBuilder.Entity("Isg.Api.Domain.FormTemplate", b =>
                 {
                     b.Property<Guid>("Id")
@@ -244,6 +289,23 @@ namespace Isg.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<DateTimeOffset?>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("activated_at");
+
+                    b.Property<Guid?>("CloseFirstById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("close_first_by_id");
+
+                    b.Property<string>("CloseFirstRole")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("close_first_role");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("closed_at");
+
                     b.Property<Guid>("CompanyId")
                         .HasColumnType("uuid")
                         .HasColumnName("company_id");
@@ -256,9 +318,54 @@ namespace Isg.Api.Data.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("created_by_id");
 
+                    b.Property<int>("Cycle")
+                        .HasColumnType("integer")
+                        .HasColumnName("cycle");
+
                     b.Property<TimeOnly>("EndTime")
                         .HasColumnType("time without time zone")
                         .HasColumnName("end_time");
+
+                    b.Property<TimeOnly?>("OriginalEndTime")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("original_end_time");
+
+                    b.Property<Guid?>("PendingExtensionById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("pending_extension_by_id");
+
+                    b.Property<TimeOnly?>("PendingExtensionEnd")
+                        .HasColumnType("time without time zone")
+                        .HasColumnName("pending_extension_end");
+
+                    b.Property<string>("PendingExtensionReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("pending_extension_reason");
+
+                    b.Property<string>("RejectReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("reject_reason");
+
+                    b.Property<string>("RestartCorrection")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("restart_correction");
+
+                    b.Property<Guid?>("RestartFirstById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("restart_first_by_id");
+
+                    b.Property<string>("RestartFirstRole")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("restart_first_role");
+
+                    b.Property<string>("ReturnReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("return_reason");
 
                     b.Property<int>("Revision")
                         .IsConcurrencyToken()
@@ -275,11 +382,38 @@ namespace Isg.Api.Data.Migrations
                         .HasColumnType("time without time zone")
                         .HasColumnName("start_time");
 
+                    b.Property<int>("StateVersion")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer")
+                        .HasColumnName("state_version");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")
                         .HasColumnName("status");
+
+                    b.Property<string>("StopReason")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("stop_reason");
+
+                    b.Property<DateTimeOffset?>("StoppedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("stopped_at");
+
+                    b.Property<bool>("StoppedByAlarm")
+                        .HasColumnType("boolean")
+                        .HasColumnName("stopped_by_alarm");
+
+                    b.Property<Guid?>("StoppedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("stopped_by_id");
+
+                    b.Property<string>("StoppedRole")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("stopped_role");
 
                     b.Property<DateTimeOffset?>("SubmittedAt")
                         .HasColumnType("timestamp with time zone")
@@ -318,6 +452,9 @@ namespace Isg.Api.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_permits_serial_no");
 
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_permits_status");
+
                     b.HasIndex("WorkDate")
                         .HasDatabaseName("ix_permits_work_date");
 
@@ -325,6 +462,171 @@ namespace Isg.Api.Data.Migrations
                         .HasDatabaseName("ix_permits_company_id_status");
 
                     b.ToTable("permits", (string)null);
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.PermitApproval", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("comment");
+
+                    b.Property<int>("Cycle")
+                        .HasColumnType("integer")
+                        .HasColumnName("cycle");
+
+                    b.Property<string>("Data")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("PermitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("permit_id");
+
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("role");
+
+                    b.Property<Guid?>("SignatureFileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("signature_file_id");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_permit_approvals");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_permit_approvals_user_id");
+
+                    b.HasIndex("PermitId", "Cycle", "Kind", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_permit_approvals_permit_id_cycle_kind_user_id");
+
+                    b.ToTable("permit_approvals", (string)null);
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.PermitEvent", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("at");
+
+                    b.Property<string>("Data")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("data");
+
+                    b.Property<string>("Note")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("note");
+
+                    b.Property<Guid>("PermitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("permit_id");
+
+                    b.Property<string>("Role")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("role");
+
+                    b.Property<Guid?>("SignatureFileId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("signature_file_id");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_permit_events");
+
+                    b.HasIndex("PermitId", "At")
+                        .HasDatabaseName("ix_permit_events_permit_id_at");
+
+                    b.ToTable("permit_events", (string)null);
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.PermitFile", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("ContentType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("content_type");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("kind");
+
+                    b.Property<Guid>("PermitId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("permit_id");
+
+                    b.Property<string>("Sha256")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("sha256");
+
+                    b.Property<long>("Size")
+                        .HasColumnType("bigint")
+                        .HasColumnName("size");
+
+                    b.Property<DateTimeOffset>("UploadedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("uploaded_at");
+
+                    b.Property<Guid>("UploadedById")
+                        .HasColumnType("uuid")
+                        .HasColumnName("uploaded_by_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_permit_files");
+
+                    b.HasIndex("PermitId", "Sha256")
+                        .HasDatabaseName("ix_permit_files_permit_id_sha256");
+
+                    b.ToTable("permit_files", (string)null);
                 });
 
             modelBuilder.Entity("Isg.Api.Domain.PermitForm", b =>
@@ -541,6 +843,35 @@ namespace Isg.Api.Data.Migrations
                     b.Navigation("Company");
                 });
 
+            modelBuilder.Entity("Isg.Api.Domain.PermitApproval", b =>
+                {
+                    b.HasOne("Isg.Api.Domain.Permit", null)
+                        .WithMany("Approvals")
+                        .HasForeignKey("PermitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_permit_approvals_permits_permit_id");
+
+                    b.HasOne("Isg.Api.Domain.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_permit_approvals_users_user_id");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Isg.Api.Domain.PermitEvent", b =>
+                {
+                    b.HasOne("Isg.Api.Domain.Permit", null)
+                        .WithMany("Events")
+                        .HasForeignKey("PermitId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_permit_events_permits_permit_id");
+                });
+
             modelBuilder.Entity("Isg.Api.Domain.PermitForm", b =>
                 {
                     b.HasOne("Isg.Api.Domain.Permit", null)
@@ -612,6 +943,10 @@ namespace Isg.Api.Data.Migrations
 
             modelBuilder.Entity("Isg.Api.Domain.Permit", b =>
                 {
+                    b.Navigation("Approvals");
+
+                    b.Navigation("Events");
+
                     b.Navigation("Forms");
 
                     b.Navigation("Members");

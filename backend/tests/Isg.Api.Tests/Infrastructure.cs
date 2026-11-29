@@ -7,7 +7,9 @@ using Isg.Api.Domain;
 using Isg.Api.Features;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using Testcontainers.PostgreSql;
 
 [assembly: AssemblyFixture(typeof(Isg.Api.Tests.PostgresFixture))]
@@ -45,10 +47,15 @@ public sealed class TestApi : WebApplicationFactory<Program>
     public const string AdminPassword = "AdminYeni12345";
 
     private readonly string _connectionString;
+    private readonly string _filesRoot = Path.Combine(Path.GetTempPath(), "isg-test-files", Guid.NewGuid().ToString("N"));
 
-    public TestApi(PostgresFixture pg)
+    /// <summary>Verilirse uygulamanın saati bu sahte saattir; testler zamanı ileri alarak süre kurallarını dener.</summary>
+    public FakeTimeProvider? Time { get; }
+
+    public TestApi(PostgresFixture pg, FakeTimeProvider? time = null)
     {
         _connectionString = pg.ConnectionStringFor("isg_" + Guid.NewGuid().ToString("N"));
+        Time = time;
     }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -59,6 +66,16 @@ public sealed class TestApi : WebApplicationFactory<Program>
         builder.UseSetting("Seed:AdminPassword", AdminSeedPassword);
         builder.UseSetting("Seed:DemoCompanies", "false");
         builder.UseSetting("RateLimit:AuthPerMinute", "10000");
+        builder.UseSetting("Workflow:RefreshSeconds", "0");
+        builder.UseSetting("Files:Root", _filesRoot);
+        if (Time is not null)
+            builder.ConfigureTestServices(s => s.AddSingleton<TimeProvider>(Time));
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        await base.DisposeAsync();
+        try { Directory.Delete(_filesRoot, recursive: true); } catch (DirectoryNotFoundException) { }
     }
 
     public Client NewClient() => new(CreateClient(new WebApplicationFactoryClientOptions { HandleCookies = true }));
@@ -120,17 +137,15 @@ public sealed class Client(HttpClient http)
 
 public static class Http
 {
-    public static async Task<string?> ErrorCode(this HttpResponseMessage res)
-    {
-        var doc = await res.Content.ReadFromJsonAsync<JsonElement>();
-        return doc.TryGetProperty("code", out var code) ? code.GetString() : null;
-    }
+    // Gövde metin olarak (tamponlanmış) okunur; böylece aynı yanıttan hem kod hem başlık alınabilir.
+    private static async Task<JsonElement> Problem(HttpResponseMessage res) =>
+        JsonDocument.Parse(await res.Content.ReadAsStringAsync()).RootElement;
 
-    public static async Task<string?> ErrorTitle(this HttpResponseMessage res)
-    {
-        var doc = await res.Content.ReadFromJsonAsync<JsonElement>();
-        return doc.TryGetProperty("title", out var t) ? t.GetString() : null;
-    }
+    public static async Task<string?> ErrorCode(this HttpResponseMessage res) =>
+        (await Problem(res)).TryGetProperty("code", out var code) ? code.GetString() : null;
+
+    public static async Task<string?> ErrorTitle(this HttpResponseMessage res) =>
+        (await Problem(res)).TryGetProperty("title", out var t) ? t.GetString() : null;
 }
 
 /// <summary>Senaryo kurulumunu kısaltan yardımcılar.</summary>

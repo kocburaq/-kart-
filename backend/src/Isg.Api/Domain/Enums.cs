@@ -32,6 +32,12 @@ public enum Role
 
     /// <summary>Müdür: tüm izin ve geçmişi görür; salt görüntüleme.</summary>
     Manager,
+
+    /// <summary>
+    /// Üst onay yetkilisi (müdür / fabrika direktörü): yalnızca kâğıt formların istediği özel onaylar
+    /// (JSA risk 9–10, 15 dk'dan uzun kurtarma, temiz hava tüplü kapalı alan). Müdür rolü salt görüntüleme olduğundan ayrı rol.
+    /// </summary>
+    SeniorApprover,
 }
 
 public enum UserStatus

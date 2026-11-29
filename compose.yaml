@@ -37,6 +37,8 @@ services:
       Seed__AdminPassword: ${SEED_ADMIN_PASSWORD:-}
     volumes:
       - isg-keys:/keys
+      # İmza ve saha fotoğrafları
+      - isg-files:/data/files
     ports:
       # Vite geliştirme sunucusu (npm run dev) API'ye buradan ulaşır.
       - "127.0.0.1:5080:8080"
@@ -79,3 +81,4 @@ services:
 volumes:
   isg-db:
   isg-keys:
+  isg-files:

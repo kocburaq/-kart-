@@ -7,8 +7,8 @@ import { Alert, Badge, Button, Card, Spinner } from '@/components/ui'
 import { api, ApiError, errorMessage } from '@/lib/api'
 import { fmtDate, fmtDateTime } from '@/lib/format'
 import type { Issue } from '@/lib/forms'
-import { PERMIT_STATUS_LABELS, type PermitDetail } from '@/lib/types'
-import { permitStatusTone } from './PermitsPage'
+import { PERMIT_STATUS_LABELS, permitStatusTone, type PermitDetail } from '@/lib/types'
+import { WorkflowPanel } from './WorkflowPanel'
 
 /** Kartın tamamı: başlık bilgileri, ekip, ana form ve tüm ek formlar; boş alanlar ve bekleyen imzalar dahil. */
 function PermitDocument({ permit }: { permit: PermitDetail }) {
@@ -110,16 +110,17 @@ function DocumentToolbar({ permit, back }: { permit: PermitDetail; back: { to: s
   )
 }
 
-/** Gönderilmiş, iptal edilmiş veya kullanıcının düzenleyemediği kartlar. */
+/** Gönderilmiş, iptal edilmiş veya kullanıcının düzenleyemediği kartlar: üstte onay akışı, altta belgenin tamamı. */
 export function PermitDocumentPage({ permit }: { permit: PermitDetail }) {
   return (
     <>
       <DocumentToolbar permit={permit} back={{ to: '/izinler', label: 'İş izinleri' }} />
-      {permit.status === 'Submitted' && (
+      {permit.status === 'Draft' && permit.workflow.returnReason && (
         <div className="mb-5 print:hidden">
-          <Alert tone="info">Kart mühendis kontrolüne gönderildi; içerik artık değiştirilemez. Onay akışı sonraki fazda eklenecek.</Alert>
+          <Alert tone="warn">Mühendis düzeltme için iade etti: {permit.workflow.returnReason}</Alert>
         </div>
       )}
+      {permit.status !== 'Draft' && permit.status !== 'Cancelled' && <WorkflowPanel permit={permit} />}
       <PermitDocument permit={permit} />
     </>
   )

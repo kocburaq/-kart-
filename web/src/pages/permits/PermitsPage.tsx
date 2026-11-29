@@ -6,11 +6,7 @@ import { Alert, Badge, Button, Card, EmptyState, Field, Input, Modal, PageHeader
 import { api, errorMessage } from '@/lib/api'
 import { useAuth } from '@/lib/auth'
 import { fmtDate, fmtDateTime } from '@/lib/format'
-import { PERMIT_STATUS_LABELS, type Company, type PermitDetail, type PermitListItem, type PermitStatus } from '@/lib/types'
-
-export function permitStatusTone(s: PermitStatus): 'neutral' | 'info' | 'danger' {
-  return s === 'Draft' ? 'neutral' : s === 'Submitted' ? 'info' : 'danger'
-}
+import { PERMIT_STATUS_LABELS, permitStatusTone, type Company, type PermitDetail, type PermitListItem, type PermitStatus } from '@/lib/types'
 
 /** Fabrikanın yerel tarihi (UTC+3) — tarayıcı saat diliminden bağımsız. */
 export function factoryToday(offsetDays = 0) {

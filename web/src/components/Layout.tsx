@@ -4,6 +4,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router'
 import { useAuth } from '@/lib/auth'
 import { initials } from '@/lib/format'
 import { ROLE_LABELS, type Role } from '@/lib/types'
+import { AlarmBar } from './AlarmBar'
 import { cx } from './ui'
 
 interface NavItem {
@@ -32,13 +33,13 @@ const NAV: { section?: string; items: NavItem[] }[] = [
         to: '/firmalar',
         label: 'Firmalar',
         icon: Building2,
-        roles: ['Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager'],
+        roles: ['Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager', 'SeniorApprover'],
       },
       {
         to: '/sablonlar',
         label: 'Form şablonları',
         icon: FileStack,
-        roles: ['Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager'],
+        roles: ['Admin', 'Engineer', 'AreaOwner', 'ShiftEngineer', 'PermitAuthority', 'HseSpecialist', 'Manager', 'SeniorApprover'],
       },
       { to: '/yonetim/islem-kaydi', label: 'İşlem kaydı', icon: ScrollText, roles: ['Admin'] },
     ],
@@ -96,7 +97,7 @@ export function Layout() {
 
         <div className="mx-3 rounded-lg border border-dashed border-brand-fg/20 px-3 py-3 text-xs text-brand-fg/60">
           <Map className="mb-1.5 size-4" aria-hidden />
-          Onay akışı, saha haritası ve denetim sonraki fazlarda eklenecek.
+          Saha haritası, denetim ve uygunsuzluk takibi sonraki fazlarda eklenecek.
         </div>
       </div>
 
@@ -162,6 +163,7 @@ export function Layout() {
         </div>
       )}
 
+      <AlarmBar />
       <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:py-8">
         <Outlet />
       </main>

@@ -15,7 +15,12 @@ import { usePermitEditor, type HeaderBody, type SaveState } from './usePermitEdi
 /** /izinler/:id — düzenlenebilir taslaksa düzenleyici, değilse belge görünümü. */
 export function PermitPage() {
   const { id } = useParams()
-  const permit = useQuery({ queryKey: ['permit', id], queryFn: () => api.get<PermitDetail>(`/api/permits/${id}`) })
+  const permit = useQuery({
+    queryKey: ['permit', id],
+    queryFn: () => api.get<PermitDetail>(`/api/permits/${id}`),
+    // Canlı kartlarda durum (aktifleşme, süre dolması, başkalarının onayları) yarım dakikada bir tazelenir.
+    refetchInterval: (q) => (q.state.data && !['Draft', 'Cancelled', 'Rejected', 'Closed'].includes(q.state.data.status) ? 30_000 : false),
+  })
 
   if (permit.isPending) return <Spinner />
   if (permit.error) return <Alert>{errorMessage(permit.error)}</Alert>
@@ -107,6 +112,15 @@ function PermitEditor({ initial }: { initial: PermitDetail }) {
           </Button>
         </div>
       </div>
+
+      {detail.workflow.returnReason && (
+        <div className="mb-4">
+          <Alert tone="warn">
+            <strong>Mühendis düzeltme için iade etti:</strong> {detail.workflow.returnReason}
+            <span className="mt-0.5 block text-xs">Düzeltip yeniden gönderdiğinizde önceki onaylar geçersiz sayılır ve onay akışı baştan başlar.</span>
+          </Alert>
+        </div>
+      )}
 
       {error && (
         <div className="mb-4">

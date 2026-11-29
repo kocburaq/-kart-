@@ -32,7 +32,23 @@ dijitalleştiren, onay akışını, saha takibini ve denetimi tek yerde toplayan
 | Tam önizleme | Gönderimden önce tüm belge (boş alanlar ve bekleyen imzalar dahil); yalnızca önizlenen belge sürümü gönderilebilir. Gönderilen kart kilitlenir |
 | Şablon sürümleri | Yayınlanmış sürüm değiştirilemez; admin yeni taslak sürüm oluşturup yayınlar, mevcut kartlar eski sürümde kalır |
 
-İmzalar, onay sırası, süre ve kapanış Faz 3'te çalışır hale gelecek; şimdilik imza alanları "bekleniyor" olarak görünür.
+## Faz 3: onay akışı, süre ve kapanış
+
+| Alan | İçerik |
+|---|---|
+| Sıra | Mühendis kontrolü → ekipteki her çalışanın beyanı ve imzası → alan sorumlusu → vardiya mühendisi → işi yapacak yetkili → gerekirse ilave İSG → gerekirse üst onay → başlama saatinde **aktif** |
+| İlave onaylar | İSG: risk ≥ 7 veya ek izin varsa (geçici varsayım). Üst onay (yeni rol "Üst onay yetkilisi"): risk 9–10, kurtarma > 15 dk, temiz hava tüplü kapalı alan |
+| Kanıt | Saha onaylarında imza + 1–3 fotoğraf; aynı fotoğraf kartta tekrar kullanılamaz. Kapalı alanda alan sorumlusu O₂ (%19,5–23,5) ve sıcaklık (13–35 °C) ölçümünü girer, aralık dışıysa onay verilemez |
+| Kurallar | Aynı kişi kartta iki rol üstlenemez; sıra atlanamaz; onaylayan kartın güncel durumunu görmüş olmalı. Mühendis tam onaydan önce iade ederse tüm onaylar sıfırlanır |
+| Süre | Bitişte onaylı uzatma yoksa otomatik **süresi doldu**; 30 dk içinde alan sorumlusu talep + vardiya mühendisi onayıyla aynı gün uzatma. Onaylar bitişe kadar tamamlanmazsa izin hiç aktifleşmez. Arka plan zamanlayıcısı 30 sn'de bir kontrol eder |
+| Durdurma | Alan sorumlusu veya İSG gerekçeyle durdurur; devam için düzeltme açıklaması + fotoğraf ve iki ayrı imza (durduran + diğer rol) |
+| Acil durum | İSG tek işlemle tüm aktif/bekleyen izinleri durdurur; alarm sürerken aktivasyon, uzatma, yeniden başlatma kilitli; bitince hiçbir kart kendiliğinden başlamaz (alan sorumlusu + İSG imzası) |
+| Kapanış | İşi yapacak yetkili + alan sorumlusu, ayrı imza ve fotoğraf. Sıcak işlemde 60 dk ve 3 saat sonra yangın kontrolü imzası |
+| Hatırlatma | Ana sayfada "Sizden beklenenler": kullanıcının şu an yapması gereken işlemler |
+
+Onaylar, kart olayları ve yüklenen imza/fotoğraflar sonradan değiştirilemez. Çizim imzası hukuken doğrulanmış
+elektronik imza değildir; fotoğraflar çekim yerini/zamanını kanıtlamaz. Acil durum özelliği fiziksel alarm ve tahliye
+prosedürünün yerine geçmez.
 
 ## Çalıştırma (Docker)
 
@@ -106,7 +122,7 @@ compose.yaml            db, api, web (+ test profili)
 ## Sonraki fazlar
 
 1. ~~**Form motoru**~~ (Faz 2'de tamamlandı)
-2. **İzin yaşam döngüsü**: sıralı onaylar, imza + fotoğraf, süre uyarıları (30/10 dk), otomatik pasif, 30 dk tampon, uzatma, durdurma, kapanış, acil durum kilidi
+2. ~~**İzin yaşam döngüsü**~~ (Faz 3'te tamamlandı; aktif karta çalışan ekleme ve "çalışmadan ayrıldı" kaydı henüz yok): sıralı onaylar, imza + fotoğraf, süre uyarıları (30/10 dk), otomatik pasif, 30 dk tampon, uzatma, durdurma, kapanış, acil durum kilidi
 3. **Saha**: 2D harita (hat A/B/C), çakışma uyarısı, QR, denetim ve uygunsuzluk
 4. **Yapay zekâ form tasarımcısı**: fotoğraf/PDF'ten şablon taslağı, İSG onayı olmadan yayın yok
 5. **Kurumsal altyapı**: HTTPS, OIDC/MFA, yedekleme/geri yükleme, CI

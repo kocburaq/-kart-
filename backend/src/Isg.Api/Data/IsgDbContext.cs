@@ -14,6 +14,10 @@ public class IsgDbContext(DbContextOptions<IsgDbContext> options) : DbContext(op
     public DbSet<Permit> Permits => Set<Permit>();
     public DbSet<PermitForm> PermitForms => Set<PermitForm>();
     public DbSet<PermitMember> PermitMembers => Set<PermitMember>();
+    public DbSet<PermitApproval> PermitApprovals => Set<PermitApproval>();
+    public DbSet<PermitEvent> PermitEvents => Set<PermitEvent>();
+    public DbSet<PermitFile> PermitFiles => Set<PermitFile>();
+    public DbSet<EmergencyAlarm> Alarms => Set<EmergencyAlarm>();
 
     public const string PermitSerialSequence = "permit_serial";
 
@@ -49,6 +53,18 @@ public class IsgDbContext(DbContextOptions<IsgDbContext> options) : DbContext(op
             e.Property(x => x.Title).HasMaxLength(200);
             e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
             e.Property(x => x.Revision).IsConcurrencyToken();
+            e.Property(x => x.StateVersion).IsConcurrencyToken();
+            e.Property(x => x.ReturnReason).HasMaxLength(1000);
+            e.Property(x => x.RejectReason).HasMaxLength(1000);
+            e.Property(x => x.StopReason).HasMaxLength(1000);
+            e.Property(x => x.RestartCorrection).HasMaxLength(1000);
+            e.Property(x => x.PendingExtensionReason).HasMaxLength(1000);
+            e.Property(x => x.StoppedRole).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.RestartFirstRole).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.CloseFirstRole).HasConversion<string>().HasMaxLength(30);
+            e.HasMany(x => x.Approvals).WithOne().HasForeignKey(a => a.PermitId).OnDelete(DeleteBehavior.Cascade);
+            e.HasMany(x => x.Events).WithOne().HasForeignKey(a => a.PermitId).OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(x => x.Status);
             e.HasOne(x => x.Company).WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
             e.HasMany(x => x.Forms).WithOne().HasForeignKey(f => f.PermitId).OnDelete(DeleteBehavior.Cascade);
             e.HasMany(x => x.Members).WithOne().HasForeignKey(m => m.PermitId).OnDelete(DeleteBehavior.Cascade);
@@ -68,6 +84,43 @@ public class IsgDbContext(DbContextOptions<IsgDbContext> options) : DbContext(op
         {
             e.HasKey(x => new { x.PermitId, x.UserId });
             e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        b.Entity<PermitApproval>(e =>
+        {
+            e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Role).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Comment).HasMaxLength(1000);
+            e.Property(x => x.Data).HasColumnType("jsonb");
+            e.HasOne(x => x.User).WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+            // Aynı turda bir kişi aynı onayı iki kez veremez.
+            e.HasIndex(x => new { x.PermitId, x.Cycle, x.Kind, x.UserId }).IsUnique();
+        });
+
+        b.Entity<PermitEvent>(e =>
+        {
+            e.Property(x => x.Type).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Role).HasConversion<string>().HasMaxLength(30);
+            e.Property(x => x.Note).HasMaxLength(1000);
+            e.Property(x => x.Data).HasColumnType("jsonb");
+            e.HasIndex(x => new { x.PermitId, x.At });
+        });
+
+        b.Entity<PermitFile>(e =>
+        {
+            e.Property(x => x.Kind).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.ContentType).HasMaxLength(50);
+            e.Property(x => x.Sha256).HasMaxLength(64);
+            e.HasIndex(x => new { x.PermitId, x.Sha256 });
+        });
+
+        b.Entity<EmergencyAlarm>(e =>
+        {
+            e.ToTable("emergency_alarms");
+            e.Property(x => x.Reason).HasMaxLength(1000);
+            e.Property(x => x.EndNote).HasMaxLength(1000);
+            // Aynı anda en fazla bir açık alarm.
+            e.HasIndex(x => x.EndedAt).IsUnique().HasFilter("ended_at IS NULL");
         });
 
         b.Entity<Company>(e =>
@@ -128,6 +181,12 @@ public class IsgDbContext(DbContextOptions<IsgDbContext> options) : DbContext(op
     {
         if (ChangeTracker.Entries<AuditEntry>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
             throw new InvalidOperationException("İşlem kaydı (audit) değiştirilemez veya silinemez.");
+
+        // Verilmiş onaylar, kart olayları ve yüklenen imza/fotoğraflar sonradan değiştirilemez.
+        if (ChangeTracker.Entries<PermitApproval>().Any(e => e.State is EntityState.Modified or EntityState.Deleted)
+            || ChangeTracker.Entries<PermitEvent>().Any(e => e.State is EntityState.Modified or EntityState.Deleted)
+            || ChangeTracker.Entries<PermitFile>().Any(e => e.State is EntityState.Modified or EntityState.Deleted))
+            throw new InvalidOperationException("Onay, olay ve kanıt kayıtları değiştirilemez veya silinemez.");
 
         // Yayınlanmış şablonun içeriği değişemez; yalnızca durumu (Published -> Retired) değişebilir.
         foreach (var e in ChangeTracker.Entries<FormTemplateVersion>())

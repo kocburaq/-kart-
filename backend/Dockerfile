@@ -29,8 +29,9 @@ ENV ASPNETCORE_URLS=http://+:8080 \
     DOTNET_gcServer=0
 COPY --from=publish /app .
 # Oturum çerezlerini imzalayan anahtarlar; compose bu klasörü kalıcı bir volume'a bağlar.
-RUN mkdir -p /keys && chown $APP_UID /keys
-ENV DataProtection__KeysPath=/keys
+RUN mkdir -p /keys /data/files && chown $APP_UID /keys /data/files
+ENV DataProtection__KeysPath=/keys \
+    Files__Root=/data/files
 USER $APP_UID
 EXPOSE 8080
 ENTRYPOINT ["dotnet", "Isg.Api.dll"]

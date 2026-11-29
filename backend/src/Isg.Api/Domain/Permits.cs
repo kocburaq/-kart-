@@ -61,14 +61,38 @@ public class FormTemplateVersion
 
 public enum PermitStatus
 {
-    /// <summary>Firma (veya firma adına admin) hazırlıyor.</summary>
+    /// <summary>Firma (veya firma adına admin) hazırlıyor; mühendis iade ettiyse düzeltiliyor.</summary>
     Draft,
 
-    /// <summary>Tam önizleme onaylanıp mühendis kontrolüne gönderildi. İçerik artık değiştirilemez.</summary>
+    /// <summary>Tam önizleme onaylanıp gönderildi; mühendis kontrolünde. İçerik artık değiştirilemez.</summary>
     Submitted,
 
     /// <summary>Gönderilmeden iptal edilen taslak.</summary>
     Cancelled,
+
+    /// <summary>Mühendis gerekçeli olarak reddetti.</summary>
+    Rejected,
+
+    /// <summary>Mühendis kontrolü tamam; ekipteki her çalışanın beyanı ve imzası bekleniyor.</summary>
+    TeamSigning,
+
+    /// <summary>Sahada sıralı onaylar: alan sorumlusu, vardiya mühendisi, işi yapacak yetkili, gerekirse ilave onaylar.</summary>
+    SiteApproval,
+
+    /// <summary>Tüm onaylar tamam; başlangıç saati bekleniyor.</summary>
+    Ready,
+
+    /// <summary>İzin geçerli; çalışma yapılabilir.</summary>
+    Active,
+
+    /// <summary>Uygunsuzluk veya acil durum nedeniyle durduruldu.</summary>
+    Stopped,
+
+    /// <summary>Bitiş saati geçti; çalışma yapılamaz. 30 dakika içinde aynı gün uzatılabilir.</summary>
+    Expired,
+
+    /// <summary>Kapanış imzaları tamam.</summary>
+    Closed,
 }
 
 /// <summary>İş kartı: bir ana form, ona bağlı ek formlar ve çalışacak ekip.</summary>
@@ -107,8 +131,50 @@ public class Permit
     public Guid? SubmittedById { get; set; }
     public int? SubmittedRevision { get; set; }
 
+    // ---- Onay akışı (Faz 3)
+
+    /// <summary>Onay turu. Mühendis iade ettiğinde artar; önceki turun onayları geçersiz kalır.</summary>
+    public int Cycle { get; set; } = 1;
+
+    /// <summary>
+    /// Durum değişikliklerinde artan iyimser kilit. Belge sürümünden (Revision) ayrıdır: onaylar belgeyi değiştirmez
+    /// ama aynı anda iki kişinin aynı adımı tamamlamasını engellemek gerekir.
+    /// </summary>
+    public int StateVersion { get; set; } = 1;
+
+    public string? ReturnReason { get; set; }
+    public string? RejectReason { get; set; }
+
+    /// <summary>İlk planlanan bitiş saati (uzatmalardan önce).</summary>
+    public TimeOnly? OriginalEndTime { get; set; }
+    public DateTimeOffset? ActivatedAt { get; set; }
+    public DateTimeOffset? ClosedAt { get; set; }
+
+    // Durdurma (açık bulgu)
+    public DateTimeOffset? StoppedAt { get; set; }
+    public Guid? StoppedById { get; set; }
+    public Role? StoppedRole { get; set; }
+    public string? StopReason { get; set; }
+    public bool StoppedByAlarm { get; set; }
+
+    /// <summary>Yeniden başlatma için ilk imzayı atan kişi (ikinci, farklı kişi tamamlar).</summary>
+    public Guid? RestartFirstById { get; set; }
+    public Role? RestartFirstRole { get; set; }
+    public string? RestartCorrection { get; set; }
+
+    // Uzatma talebi: alan sorumlusu ister, vardiya mühendisi onaylar.
+    public TimeOnly? PendingExtensionEnd { get; set; }
+    public Guid? PendingExtensionById { get; set; }
+    public string? PendingExtensionReason { get; set; }
+
+    /// <summary>Kapanış için ilk imzayı atan kişi ve rolü.</summary>
+    public Guid? CloseFirstById { get; set; }
+    public Role? CloseFirstRole { get; set; }
+
     public List<PermitForm> Forms { get; set; } = [];
     public List<PermitMember> Members { get; set; } = [];
+    public List<PermitApproval> Approvals { get; set; } = [];
+    public List<PermitEvent> Events { get; set; } = [];
 }
 
 public class PermitForm

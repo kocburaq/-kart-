@@ -25,6 +25,13 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddScoped<AuditLog>();
 builder.Services.AddScoped<PermitService>();
+builder.Services.AddScoped<WorkflowService>();
+builder.Services.AddScoped<FileStore>();
+builder.Services.AddSingleton<PermitTimeWorker>();
+builder.Services.AddHostedService(sp => sp.GetRequiredService<PermitTimeWorker>());
+
+// İmza ve fotoğraflar JSON içinde base64 gelir (en fazla 3 × 5 MB fotoğraf + imza).
+builder.WebHost.ConfigureKestrel(o => o.Limits.MaxRequestBodySize = 25 * 1024 * 1024);
 builder.Services.AddIsgAuth();
 
 // Oturum çerezlerini imzalayan anahtarlar kalıcı olmalı; aksi halde her yeniden başlatmada herkes çıkış yapar.
@@ -77,6 +84,7 @@ app.MapAdminUserEndpoints();
 app.MapCompanyEndpoints();
 app.MapTemplateEndpoints();
 app.MapPermitEndpoints();
+app.MapWorkflowEndpoints();
 
 using (var scope = app.Services.CreateScope())
 {

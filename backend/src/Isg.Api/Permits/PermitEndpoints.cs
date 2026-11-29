@@ -22,7 +22,8 @@ public record PermitDetailDto(
     DateTimeOffset? SubmittedAt, string? SubmittedByName, int? SubmittedRevision,
     bool CanEdit, IReadOnlyList<PermitMemberDto> Members, IReadOnlyList<PermitFormDto> Forms,
     IReadOnlyList<PermitIssue> Issues, IReadOnlyList<string> Warnings,
-    IReadOnlyDictionary<string, string> TemplateNames);
+    IReadOnlyDictionary<string, string> TemplateNames,
+    WorkflowDto Workflow);
 
 public record PermitListItem(
     Guid Id, string SerialNo, string Title, PermitStatus Status, CompanyRef Company,
@@ -56,7 +57,14 @@ public static class PermitEndpoints
     private static bool TryDate(string? s, out DateOnly d) => DateOnly.TryParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out d);
     private static bool TryTime(string? s, out TimeOnly t) => TimeOnly.TryParseExact(s, "HH:mm", CultureInfo.InvariantCulture, DateTimeStyles.None, out t);
 
-    private static async Task<PermitDetailDto> ToDetail(Permit p, HttpContext http, PermitService svc, IsgDbContext db)
+    private static Task<PermitDetailDto> ToDetail(Permit p, HttpContext http, PermitService svc, IsgDbContext db) =>
+        ToDetail(p, http, svc, http.RequestServices.GetRequiredService<WorkflowService>(), db);
+
+    public static PermitListItem ToListItem(Permit p) => new(
+        p.Id, p.SerialNo, p.Title, p.Status, new CompanyRef(p.Company.Id, p.Company.Name), D(p.WorkDate), T(p.StartTime), T(p.EndTime),
+        p.Forms.OrderBy(f => f.SortOrder).Select(f => f.TemplateVersion.Template.ShortCode).ToList(), p.Members.Count, p.UpdatedAt);
+
+    public static async Task<PermitDetailDto> ToDetail(Permit p, HttpContext http, PermitService svc, WorkflowService wf, IsgDbContext db)
     {
         var userIds = new[] { p.CreatedById, p.SubmittedById ?? Guid.Empty };
         var names = await db.Users.AsNoTracking().Where(u => userIds.Contains(u.Id)).ToDictionaryAsync(u => u.Id, u => u.FullName);
@@ -78,7 +86,8 @@ public static class PermitEndpoints
                 JsonDocument.Parse(f.TemplateVersion.Schema).RootElement.Clone(), PermitService.DataOf(f))).ToList(),
             p.Status == PermitStatus.Draft ? svc.Validate(p) : [],
             PermitService.Warnings(p),
-            templateNames);
+            templateNames,
+            await WorkflowEndpoints.BuildAsync(p, Actor.From(http.User), wf, db));
     }
 
     private static async Task<IResult> List(HttpContext http, IsgDbContext db, PermitStatus? status, string? q)
@@ -170,7 +179,10 @@ public static class PermitEndpoints
         if (p.Status == PermitStatus.Draft && http.User.IsFactoryStaff() && !http.User.Has(Role.Admin)
             && !(http.User.Has(Role.CompanyRep) && http.User.CompanyId() == p.CompanyId))
             return Err.NotFound();
-        return Results.Ok(await ToDetail(p, http, svc, db));
+        // Saatle gelen geçişler (aktifleşme, süre dolması) okuma anında da uygulanır.
+        var wf = http.RequestServices.GetRequiredService<WorkflowService>();
+        if (wf.Refresh(p)) await db.SaveChangesAsync();
+        return Results.Ok(await ToDetail(p, http, svc, wf, db));
     }
 
     /// <summary>Ortak ön kontroller: kart var mı, düzenlenebilir mi, istemcinin gördüğü sürüm güncel mi.</summary>
@@ -306,6 +318,12 @@ public static class PermitEndpoints
         p.SubmittedRevision = p.Revision;
         p.UpdatedAt = now;
         p.UpdatedById = actor;
+        p.ReturnReason = null;
+        p.OriginalEndTime = null;
+        p.StateVersion++;
+        http.RequestServices.GetRequiredService<WorkflowService>().AddEvent(p, PermitEventType.Submitted, now, actor, null,
+            p.Cycle > 1 ? $"Düzeltilip yeniden gönderildi (tur {p.Cycle})." : "Tam önizleme onaylanıp mühendis kontrolüne gönderildi.",
+            data: new { p.Revision });
         audit.Add(actor, "permit.submitted", "permit", p.Id,
             new { p.SerialNo, p.Revision, forms = p.Forms.Select(f => new { f.TemplateVersion.Template.Code, f.TemplateVersion.Version }) });
         return await SaveChangesOrConflict(db, async () => Results.Ok(await ToDetail(p, http, svc, db)));

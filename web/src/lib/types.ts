@@ -8,6 +8,7 @@ export type Role =
   | 'PermitAuthority'
   | 'HseSpecialist'
   | 'Manager'
+  | 'SeniorApprover'
 
 export type UserStatus = 'Pending' | 'Active' | 'Rejected' | 'Suspended'
 
@@ -21,6 +22,7 @@ export const ROLE_LABELS: Record<Role, string> = {
   PermitAuthority: 'İşi yapacak yetkili',
   HseSpecialist: 'İSG uzmanı',
   Manager: 'Müdür',
+  SeniorApprover: 'Üst onay yetkilisi',
 }
 
 export const ROLE_HINTS: Record<Role, string> = {
@@ -33,6 +35,7 @@ export const ROLE_HINTS: Record<Role, string> = {
   PermitAuthority: 'Fabrikadaki yetkili mühendis; son başlangıç onayı ve kapanış.',
   HseSpecialist: 'Belge doğrulama, ilave onay, durdurma, denetim, acil durum.',
   Manager: 'Tüm izinleri ve geçmişi görür; salt görüntüleme.',
+  SeniorApprover: 'Müdür/direktör özel onayları: JSA risk 9–10, 15 dk üstü kurtarma, temiz hava tüplü kapalı alan.',
 }
 
 /** Bir firmaya bağlı (yüklenici) roller. Fabrika rolleriyle aynı hesapta birleşemez. */
@@ -43,6 +46,7 @@ export const FACTORY_ROLES: Role[] = [
   'ShiftEngineer',
   'PermitAuthority',
   'HseSpecialist',
+  'SeniorApprover',
   'Manager',
   'Admin',
 ]
@@ -125,12 +129,150 @@ export interface TemporaryPassword {
 
 export type TemplateKind = 'Main' | 'Supplement'
 export type TemplateVersionStatus = 'Draft' | 'Published' | 'Retired'
-export type PermitStatus = 'Draft' | 'Submitted' | 'Cancelled'
+export type PermitStatus =
+  | 'Draft'
+  | 'Submitted'
+  | 'Cancelled'
+  | 'Rejected'
+  | 'TeamSigning'
+  | 'SiteApproval'
+  | 'Ready'
+  | 'Active'
+  | 'Stopped'
+  | 'Expired'
+  | 'Closed'
 
 export const PERMIT_STATUS_LABELS: Record<PermitStatus, string> = {
   Draft: 'Taslak',
   Submitted: 'Mühendis kontrolünde',
   Cancelled: 'İptal edildi',
+  Rejected: 'Reddedildi',
+  TeamSigning: 'Ekip imzası bekleniyor',
+  SiteApproval: 'Saha onayında',
+  Ready: 'Başlama saati bekleniyor',
+  Active: 'Aktif',
+  Stopped: 'Durduruldu',
+  Expired: 'Süresi doldu',
+  Closed: 'Kapandı',
+}
+
+export function permitStatusTone(s: PermitStatus): 'neutral' | 'info' | 'danger' | 'ok' | 'warn' | 'accent' {
+  switch (s) {
+    case 'Active':
+      return 'ok'
+    case 'Stopped':
+    case 'Rejected':
+      return 'danger'
+    case 'Expired':
+      return 'warn'
+    case 'Submitted':
+    case 'TeamSigning':
+    case 'SiteApproval':
+    case 'Ready':
+      return 'info'
+    case 'Closed':
+      return 'accent'
+    default:
+      return 'neutral'
+  }
+}
+
+// ---- Onay akışı
+
+export type ApprovalKind = 'EngineerReview' | 'WorkerSign' | 'AreaOwner' | 'ShiftEngineer' | 'PermitAuthority' | 'Hse' | 'Senior'
+
+export interface ApprovalInfo {
+  userId: string
+  userName: string
+  at: string
+  comment: string | null
+  signatureId: string | null
+  photos: string[]
+  measurements: { oksijen?: number; lel?: number | null; sicaklik?: number } | null
+}
+
+export interface WorkflowStep {
+  key: ApprovalKind
+  label: string
+  role: Role
+  status: 'done' | 'current' | 'pending'
+  reason: string | null
+  approvals: ApprovalInfo[]
+  waiting: string[]
+}
+
+export type PermitEventType =
+  | 'Submitted'
+  | 'Returned'
+  | 'Rejected'
+  | 'Reviewed'
+  | 'WorkerSigned'
+  | 'Approved'
+  | 'Activated'
+  | 'Stopped'
+  | 'AlarmStopped'
+  | 'RestartSigned'
+  | 'Restarted'
+  | 'ExtensionRequested'
+  | 'Extended'
+  | 'Expired'
+  | 'CloseSigned'
+  | 'Closed'
+  | 'PostCheck'
+
+export interface PermitEvent {
+  type: PermitEventType
+  at: string
+  userName: string | null
+  role: Role | null
+  note: string | null
+  signatureId: string | null
+  data: { photos?: string[]; [k: string]: unknown } | null
+}
+
+export interface Workflow {
+  cycle: number
+  stateVersion: number
+  returnReason: string | null
+  rejectReason: string | null
+  startsAt: string
+  endsAt: string
+  windowEndsAt: string
+  originalEndTime: string | null
+  activatedAt: string | null
+  closedAt: string | null
+  steps: WorkflowStep[]
+  actions: string[]
+  needsMeasurements: boolean
+  stop: {
+    at: string
+    byName: string | null
+    role: Role | null
+    reason: string | null
+    byAlarm: boolean
+    firstSignerName: string | null
+    firstSignerRole: Role | null
+    correction: string | null
+  } | null
+  pendingExtension: { newEndTime: string; byName: string | null; reason: string | null } | null
+  closeFirstName: string | null
+  closeFirstRole: Role | null
+  postChecks: { minutes: number; dueAt: string; done: boolean; byName: string | null; at: string | null }[]
+  events: PermitEvent[]
+}
+
+export interface InboxItem {
+  permit: PermitListItem
+  actions: string[]
+  summary: string
+}
+
+export interface Alarm {
+  active: boolean
+  id: string | null
+  reason: string | null
+  startedAt: string | null
+  startedByName: string | null
 }
 
 export const VERSION_STATUS_LABELS: Record<TemplateVersionStatus, string> = {
@@ -222,6 +364,7 @@ export interface PermitDetail {
   issues: import('./forms').Issue[]
   warnings: string[]
   templateNames: Record<string, string>
+  workflow: Workflow
 }
 
 export interface PermitListItem {
